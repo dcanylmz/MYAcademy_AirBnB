@@ -7,7 +7,7 @@ namespace MYAcademy_AirBnB.Entities
     {
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
-        public int CityId { get; set; }
+        public string CityId { get; set; }
         public string CityName { get; set; }
         public string CountryName { get; set; }
         public string Description { get; set; }

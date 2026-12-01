@@ -9,10 +9,10 @@ namespace MYAcademy_AirBnB.Controllers
     {
         private readonly ICategoryService _categoryService;
 
-        //public CategoryController(ICategoryService categoryService)
-        //{
-        //    _categoryService = categoryService;
-        //}
+        public CategoryController(ICategoryService categoryService)
+        {
+            _categoryService = categoryService;
+        }
 
         public IActionResult CreateCategory()
         {
@@ -28,7 +28,8 @@ namespace MYAcademy_AirBnB.Controllers
 
         public async Task<IActionResult> CategoryList()
         {
-            return View();
+            var values = await _categoryService.GetAllCategoriesAsync();
+            return View(values);
         }
     }
 }

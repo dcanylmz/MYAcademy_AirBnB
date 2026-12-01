@@ -14,6 +14,7 @@ namespace MYAcademy_AirBnB.Entities
         public int Rating { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
         public bool IsActive { get; set; } = true;
+        public string Status { get; set; }
 
     }
 }

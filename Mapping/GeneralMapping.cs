@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MYAcademy_AirBnB.Dtos.CategoryDtos;
+using MYAcademy_AirBnB.Dtos.CityDtos;
 using MYAcademy_AirBnB.Dtos.HouseDtos;
 using MYAcademy_AirBnB.Entities;
 
@@ -9,8 +10,8 @@ namespace MYAcademy_AirBnB.Mapping
     {
         public GeneralMapping()
         {
-            CreateMap<Category, CreateCategoryDto>();
-            CreateMap<Category, UpdateCategoryDto>();
+            CreateMap<Category, CreateCategoryDto>().ReverseMap();
+            CreateMap<Category, UpdateCategoryDto>().ReverseMap();
             CreateMap<Category, ResultCategoryDto>().ReverseMap();
             CreateMap<Category, GetByIdCategoryDto>().ReverseMap();
 
@@ -20,7 +21,10 @@ namespace MYAcademy_AirBnB.Mapping
             CreateMap<House, ResultHouseDto>().ReverseMap();
             CreateMap<House, GetByIdHouseDto>().ReverseMap();
 
-
+            CreateMap<City, CreateCityDto>().ReverseMap();
+            CreateMap<City, UpdateCityDto>().ReverseMap();
+            CreateMap<City, ResultCityDto>().ReverseMap();
+            CreateMap<City, GetByIdCityDto>().ReverseMap();
         }
     }
 }
