@@ -1,0 +1,332 @@
+﻿@using System.Globalization
+@using MYAcademy_AirBnB.Dtos.ReviewDtos
+@model List<ResultReviewDto>
+@{
+    ViewData["Title"] = "Değerlendirmeler";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    // Model null gelirse sayfa patlamasın
+    var reviews = (Model ?? new List<ResultReviewDto>())
+                  .OrderByDescending(x => x.CreatedDate)
+                  .ToList();
+    var tr = new CultureInfo("tr-TR");
+
+    // Sekme sayaçları (gerçek veriden)
+    var publishedCount = reviews.Count(x => TabOf(x) == "published");
+    var pendingCount = reviews.Count(x => TabOf(x) == "pending");
+    var hiddenCount = reviews.Count(x => TabOf(x) == "hidden");
+}
+
+@functions {
+    // Status metnini sekme anahtarına çevirir: published / pending / hidden
+    static string TabOf(ResultReviewDto r)
+    {
+        var s = (r.Status ?? "").Trim().ToLowerInvariant();
+        if (!r.IsActive || s is "reddedildi" or "gizlendi" or "rejected") return "hidden";
+        if (s is "beklemede" or "onay bekliyor" or "pending") return "pending";
+        return "published";
+    }
+
+    // Status metnine göre rozet rengi
+    static string BadgeOf(string status)
+    {
+        var s = (status ?? "").Trim().ToLowerInvariant();
+        return s switch
+        {
+            "onaylandı" or "onaylandi" or "yayında" or "approved" => "b-ok",
+            "beklemede" or "onay bekliyor" or "pending" => "b-wait",
+            "reddedildi" or "rejected" => "b-cancel",
+            _ => "b-done"
+        };
+    }
+
+    // Uzun Id'leri kısaltır: 665f1c2a9b3e4d0012ab34cd → …ab34cd
+    static string ShortId(string id) =>
+        string.IsNullOrWhiteSpace(id) ? "—" : id.Length > 10 ? "…" + id[^6..] : id;
+}
+
+
+<!-- ▼▼▼ Style Partial ▼▼▼ -->
+@await Component.InvokeAsync("_ReviewStyleComponentPartial")
+
+
+<!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
+<section class="page-head">
+    <div>
+        <h1>Değerlendirmeler</h1>
+        <p>Misafir yorumlarını inceleyin, yayına alın veya gizleyin.</p>
+    </div>
+    <div class="page-actions">
+        @if (pendingCount > 0)
+        {
+            <button type="button" class="btn btn-ghost" data-go-tab="pending">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+                Onay Bekleyenler (@pendingCount)
+            </button>
+        }
+        <a class="btn btn-accent" asp-action="CreateReview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            Yeni Değerlendirme
+        </a>
+    </div>
+</section>
+
+<!-- ▼▼▼ Özet kartları — ŞİMDİLİK STATİK (ileride ViewBag / ayrı bir StatsDto ile doldurulacak) ▼▼▼ -->
+<section class="rl-stats" aria-label="Değerlendirme özeti">
+    <article class="rl-stat">
+        <div class="rl-stat-top">
+            <span class="rl-stat-icon ic-star"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z" /></svg></span>
+            <span class="rl-stat-label">Ortalama Puan</span>
+        </div>
+        <div class="rl-stat-value">4,6<small>/ 5</small></div>
+        <p class="rl-stat-note"><b>128</b> yayındaki yorumdan</p>
+    </article>
+    <article class="rl-stat">
+        <div class="rl-stat-top">
+            <span class="rl-stat-icon ic-total"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15a1 1 0 011 1v9a1 1 0 01-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 01-1-1v-9a1 1 0 011-1z" /><path d="M8 9.5h8M8 12.5h5" /></svg></span>
+            <span class="rl-stat-label">Toplam Değerlendirme</span>
+        </div>
+        <div class="rl-stat-value">142</div>
+        <p class="rl-stat-note">Son 30 günde <b>18</b> yeni yorum</p>
+    </article>
+    <article class="rl-stat">
+        <div class="rl-stat-top">
+            <span class="rl-stat-icon ic-wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg></span>
+            <span class="rl-stat-label">Onay Bekleyen</span>
+        </div>
+        <div class="rl-stat-value">6</div>
+        <p class="rl-stat-note">En eskisi <b>3 gün önce</b></p>
+    </article>
+    <article class="rl-stat">
+        <div class="rl-stat-top">
+            <span class="rl-stat-icon ic-reply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0112 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 01-2.6 3.4M6.5 7.5C3.9 9.3 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.5-1.2" /></svg></span>
+            <span class="rl-stat-label">Gizlenen</span>
+        </div>
+        <div class="rl-stat-value">8</div>
+        <p class="rl-stat-note"><b>5</b> tanesi reklam / spam</p>
+    </article>
+    <article class="rl-stat">
+        <div class="rl-stat-top">
+            <span class="rl-stat-icon ic-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12.2l2.4 2.4 4.6-4.9" /></svg></span>
+            <span class="rl-stat-label">Olumlu Oran</span>
+        </div>
+        <div class="rl-stat-value">%89</div>
+        <p class="rl-stat-note"><b>4</b> ve üzeri puanlı yorumlar</p>
+    </article>
+</section>
+
+<!-- ▼▼▼ Analiz panelleri — ŞİMDİLİK STATİK ▼▼▼ -->
+<section class="rl-insights" aria-label="Puan analizi">
+
+    <!-- Puan dağılımı -->
+    <article class="rl-panel">
+        <div class="rl-panel-head"><h2>Puan Dağılımı</h2><span class="rl-static-note">Örnek veri</span></div>
+        <div class="rl-score">
+            <span class="rl-score-big">4,6</span>
+            <div>
+                <span class="rl-stars is-lg" aria-label="5 üzerinden 4,6">
+                    @for (var i = 1; i <= 5; i++)
+                    {
+                        <svg class="@(i <= 4 ? "on" : "off")" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" /></svg>
+                    }
+                </span>
+                <small>128 yayındaki değerlendirme</small>
+            </div>
+        </div>
+        <div class="rl-dist">
+            @{
+                // Statik dağılım: puan → yorum sayısı
+                var dist = new[] { (5, 84), (4, 30), (3, 9), (2, 3), (1, 2) };
+                var distMax = dist.Max(d => d.Item2);
+            }
+            @foreach (var (stars, count) in dist)
+            {
+                <div class="rl-dist-row">
+                    <b>@stars <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" /></svg></b>
+                    <span class="rl-bar"><i style="width:@((count * 100 / distMax).ToString(CultureInfo.InvariantCulture))%"></i></span>
+                    <span class="n">@count</span>
+                </div>
+            }
+        </div>
+    </article>
+
+    <!-- Kategori puanları -->
+    <article class="rl-panel">
+        <div class="rl-panel-head"><h2>Kategori Puanları</h2><span>5 üzerinden</span></div>
+        <div class="rl-cats">
+            @{
+                var cats = new[] { ("Temizlik", 4.7), ("Konum", 4.9), ("İletişim", 4.6), ("Giriş", 4.4), ("Fiyat/Performans", 4.1) };
+            }
+            @foreach (var (name, score) in cats)
+            {
+                <div class="rl-cat @(score < 4.2 ? "is-low" : "")">
+                    <span>@name</span>
+                    <b>@score.ToString("0.0", tr)</b>
+                    <span class="rl-bar"><i style="width:@((score / 5 * 100).ToString("0", CultureInfo.InvariantCulture))%"></i></span>
+                </div>
+            }
+        </div>
+        <p class="rl-cat-foot">Gelişime en açık alan: <b>Fiyat/Performans</b> (4,1)</p>
+    </article>
+
+    <!-- En beğenilen konaklamalar -->
+    <article class="rl-panel">
+        <div class="rl-panel-head"><h2>En Beğenilen Konaklamalar</h2><span>Ortalama puan</span></div>
+        <ol class="rl-tops">
+            @{
+                var tops = new[]
+                {
+                    ("Djurgården Waterside Suite", "Stockholm", 5.0, 14),
+                    ("Hammarby Waterfront Residence", "Stockholm", 4.9, 11),
+                    ("Gamla Stan Heritage Flat", "Stockholm", 4.8, 19),
+                    ("Göteborg Harbour Loft", "Göteborg", 4.7, 8),
+                    ("Malmö Ribersborg Villa", "Malmö", 4.6, 6)
+                };
+                var rank = 0;
+            }
+            @foreach (var (house, city, avg, count) in tops)
+            {
+                rank++;
+                <li class="rl-top">
+                    <span class="rl-rank">@rank</span>
+                    <div class="rl-top-name"><b title="@house">@house</b><small>@city</small></div>
+                    <div class="rl-top-score">
+                        <b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" /></svg>@avg.ToString("0.0", tr)</b>
+                        <small>@count yorum</small>
+                    </div>
+                </li>
+            }
+        </ol>
+    </article>
+</section>
+
+<!-- ▼▼▼ Yorum listesi — Model'den gelir ▼▼▼ -->
+<section class="card" aria-labelledby="reviewListTitle">
+    <div class="card-head">
+        <h2 id="reviewListTitle">Misafir Yorumları <span class="count-chip" id="resultCount">@reviews.Count</span></h2>
+        <span class="meta" id="sortMeta">En yeni yorumlar üstte</span>
+    </div>
+
+    <div class="rl-tabs" role="tablist" aria-label="Değerlendirme durumu">
+        <button type="button" class="rl-tab" role="tab" data-tab="all" aria-selected="true">Tümü <span class="count-chip">@reviews.Count</span></button>
+        <button type="button" class="rl-tab" role="tab" data-tab="published" aria-selected="false">Yayında <span class="count-chip">@publishedCount</span></button>
+        <button type="button" class="rl-tab" role="tab" data-tab="pending" aria-selected="false">Onay Bekleyen <span class="count-chip @(pendingCount > 0 ? "is-alert" : "")">@pendingCount</span></button>
+        <button type="button" class="rl-tab" role="tab" data-tab="hidden" aria-selected="false">Gizli <span class="count-chip">@hiddenCount</span></button>
+    </div>
+
+    @if (reviews.Any())
+    {
+        <div class="rl-tools">
+            <label class="rl-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+                <input type="search" id="reviewSearch" placeholder="Yorum, konaklama Id veya kullanıcı Id ara…" aria-label="Yorumlarda ara" autocomplete="off" />
+            </label>
+            <select class="rl-select" id="ratingFilter" aria-label="Puana göre filtrele">
+                <option value="">Tüm puanlar</option>
+                <option value="5">5 yıldız</option>
+                <option value="4">4 yıldız</option>
+                <option value="3">3 yıldız</option>
+                <option value="2">2 yıldız</option>
+                <option value="1">1 yıldız</option>
+            </select>
+            <select class="rl-select" id="sortSelect" aria-label="Sıralama">
+                <option value="newest">En yeni</option>
+                <option value="oldest">En eski</option>
+                <option value="high">En yüksek puan</option>
+                <option value="low">En düşük puan</option>
+            </select>
+            <span class="rl-meta" id="visibleMeta"><b>@reviews.Count</b> yorum gösteriliyor</span>
+        </div>
+    }
+
+    @if (!reviews.Any())
+    {
+        <div class="rl-empty">
+            <b>Henüz değerlendirme yok</b>
+            Misafirler yorum bıraktığında burada listelenir. <a asp-action="CreateReview">İlk değerlendirmeyi ekleyin</a>.
+        </div>
+    }
+    else
+    {
+        <ul class="rl-list" id="reviewList">
+            @foreach (var item in reviews)
+            {
+                var tab = TabOf(item);
+                var rating = Math.Clamp(item.Rating, 0, 5);
+                var isLong = (item.Comment ?? "").Length > 180;
+
+                <li class="rl-item @(tab == "pending" ? "is-pending" : "") @(tab == "hidden" ? "is-hidden" : "")"
+                    data-tab="@tab"
+                    data-rating="@rating"
+                    data-date="@item.CreatedDate.ToString("yyyy-MM-ddTHH:mm:ss")"
+                    data-search="@($"{item.Comment} {item.HouseId} {item.AppUserId} {item.ReviewId}")">
+
+                    <span class="rl-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c1-3.6 3.8-5.4 7-5.4s6 1.8 7 5.4" /></svg>
+                    </span>
+
+                    <div>
+                        <div class="rl-head">
+                            <div class="rl-who">
+                                <b>Kullanıcı <code class="rl-id" title="@item.AppUserId">@ShortId(item.AppUserId)</code></b>
+                                <small>Konaklama <code class="rl-id" title="@item.HouseId">@ShortId(item.HouseId)</code></small>
+                            </div>
+                            <div class="rl-side">
+                                <span class="rl-time" title="@item.CreatedDate.ToString("dd.MM.yyyy HH:mm", tr)">@item.CreatedDate.ToString("d MMM yyyy", tr)</span>
+                                <span class="badge @BadgeOf(item.Status)">@(string.IsNullOrWhiteSpace(item.Status) ? "—" : item.Status)</span>
+                                @if (item.IsActive)
+                                {
+                                    <span class="rl-chip is-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></svg>Yayında</span>
+                                }
+                                else
+                                {
+                                    <span class="rl-chip is-off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0112 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 01-2.6 3.4M6.5 7.5C3.9 9.3 2.5 12 2.5 12S6 18.5 12 18.5c1.7 0 3.2-.5 4.5-1.2" /></svg>Gizli</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="rl-main">
+                            <div class="rl-rating">
+                                <span class="rl-stars" aria-label="5 üzerinden @rating puan">
+                                    @for (var i = 1; i <= 5; i++)
+                                    {
+                                        <svg class="@(i <= rating ? "on" : "off")" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" /></svg>
+                                    }
+                                </span>
+                                <span class="num @(rating <= 2 ? "is-low" : "")">@rating,0</span>
+                            </div>
+                            <p class="rl-text @(isLong ? "is-clamped" : "")">@(string.IsNullOrWhiteSpace(item.Comment) ? "—" : item.Comment)</p>
+                            @if (isLong)
+                            {
+                                <button type="button" class="rl-more" data-more aria-expanded="false">Devamını oku</button>
+                            }
+                        </div>
+
+                        <div class="rl-actions">
+                            <a class="rl-btn" asp-action="UpdateReview" asp-route-id="@item.ReviewId">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
+                                Düzenle
+                            </a>
+                            <a class="rl-btn is-danger" asp-action="DeleteReview" asp-route-id="@item.ReviewId" data-confirm>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" /></svg>
+                                Sil
+                            </a>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        <div class="rl-empty" id="noMatch" hidden>
+            <b>Eşleşen değerlendirme bulunamadı</b>
+            Arama, puan veya sekme seçimini değiştirerek tekrar deneyin.
+        </div>
+    }
+
+    <div class="rl-foot">Toplam <b>@reviews.Count</b> değerlendirme</div>
+</section>
+
+
+<!-- ▼▼▼ Script Partial ▼▼▼ -->
+@await Component.InvokeAsync("_ReviewScriptsComponentPartial")
+

@@ -15,6 +15,7 @@ builder.Services.AddAutoMapper(typeof(Program).Assembly);
 // Dependency Injection
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICityService, CityService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 
 
 // Add services to the container.

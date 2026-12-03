@@ -1,0 +1,80 @@
+﻿<script>
+    // Sil butonları: silmeden önce onay iste
+    document.querySelectorAll("[data-confirm]").forEach(function(a) {
+        a.addEventListener("click", function(e) {
+            if (!confirm("Bu değerlendirme kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?")) e.preventDefault();
+        });
+    });
+
+    // "Devamını oku" — uzun yorumları aç/kapat
+    document.querySelectorAll("[data-more]").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+            var text = btn.previousElementSibling;
+            var open = text.classList.toggle("is-clamped") === false;
+            btn.textContent = open ? "Daha az göster" : "Devamını oku";
+            btn.setAttribute("aria-expanded", open);
+        });
+    });
+
+    // Sekme + arama + puan filtresi + sıralama
+    (function() {
+        var list = document.getElementById("reviewList");
+        var tabs = document.querySelectorAll(".rl-tab");
+        if (!list) return;
+
+        var search = document.getElementById("reviewSearch");
+        var ratingSel = document.getElementById("ratingFilter");
+        var sortSel = document.getElementById("sortSelect");
+        var noMatch = document.getElementById("noMatch");
+        var meta = document.getElementById("visibleMeta");
+        var sortMeta = document.getElementById("sortMeta");
+        var items = Array.prototype.slice.call(list.querySelectorAll(".rl-item"));
+        var activeTab = "all";
+        var norm = function(s) { return (s || "").toLocaleLowerCase("tr-TR").trim(); };
+        var sortLabels = { newest: "En yeni yorumlar üstte", oldest: "En eski yorumlar üstte", high: "En yüksek puanlı yorumlar üstte", low: "En düşük puanlı yorumlar üstte" };
+
+        function apply() {
+            var q = norm(search.value), r = ratingSel.value, visible = 0;
+            items.forEach(function(li) {
+                var show = (activeTab === "all" || li.getAttribute("data-tab") === activeTab)
+                    && (!r || li.getAttribute("data-rating") === r)
+                    && (!q || norm(li.getAttribute("data-search")).indexOf(q) !== -1);
+                li.hidden = !show;
+                if (show) visible++;
+            });
+            noMatch.hidden = visible !== 0;
+            meta.innerHTML = "<b>" + visible + "</b> yorum gösteriliyor";
+        }
+
+        function sort() {
+            var mode = sortSel.value;
+            items.sort(function(a, b) {
+                var da = a.getAttribute("data-date"), db = b.getAttribute("data-date");
+                var ra = +a.getAttribute("data-rating"), rb = +b.getAttribute("data-rating");
+                if (mode === "oldest") return da.localeCompare(db);
+                if (mode === "high") return rb - ra || db.localeCompare(da);
+                if (mode === "low") return ra - rb || db.localeCompare(da);
+                return db.localeCompare(da);
+            });
+            items.forEach(function(li) { list.appendChild(li); });
+            sortMeta.textContent = sortLabels[mode];
+        }
+
+        function setTab(name) {
+            activeTab = name;
+            tabs.forEach(function(t) { t.setAttribute("aria-selected", t.getAttribute("data-tab") === name); });
+            apply();
+        }
+
+        tabs.forEach(function(t) { t.addEventListener("click", function() { setTab(t.getAttribute("data-tab")); }); });
+        document.querySelectorAll("[data-go-tab]").forEach(function(b) {
+            b.addEventListener("click", function() {
+                setTab(b.getAttribute("data-go-tab"));
+                document.getElementById("reviewListTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+        });
+        search.addEventListener("input", apply);
+        ratingSel.addEventListener("change", apply);
+        sortSel.addEventListener("change", sort);
+    })();
+</script>
