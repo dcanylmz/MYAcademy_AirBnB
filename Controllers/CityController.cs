@@ -42,8 +42,11 @@ namespace MYAcademy_AirBnB.Controllers
         public async Task<IActionResult> UpdateCity(string id)
         {
             var value = await _cityService.GetByIdCityAsync(id);
+            if (value == null)
+                return RedirectToAction("CityList");
             return View(value);
         }
+
         [HttpPost]
         public async Task<IActionResult> UpdateCity(UpdateCityDto updateCityDto)
         {

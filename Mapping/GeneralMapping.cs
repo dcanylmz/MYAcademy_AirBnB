@@ -18,8 +18,8 @@ namespace MYAcademy_AirBnB.Mapping
             CreateMap<Category, GetByIdCategoryDto>().ReverseMap();
 
 
-            CreateMap<House, CreateHouseDto>();
-            CreateMap<House, UpdateHouseDto>();
+            CreateMap<House, CreateHouseDto>().ReverseMap();
+            CreateMap<House, UpdateHouseDto>().ReverseMap();
             CreateMap<House, ResultHouseDto>().ReverseMap();
             CreateMap<House, GetByIdHouseDto>().ReverseMap();
 
@@ -35,8 +35,13 @@ namespace MYAcademy_AirBnB.Mapping
 
 
             CreateMap<AppUser, CreateAppUserDto>().ReverseMap();
+            CreateMap<AppUser, UpdateAppUserDto>().ReverseMap();
+            CreateMap<AppUser, ResultAppUserDto>().ReverseMap();
+            CreateMap<AppUser, GetByIdAppUserDto>().ReverseMap();
 
-            CreateMap<Review, ResultReviewWithAppUsersDto>().ForMember(x => x.FirstName, opt => opt.Ignore()).ForMember(x => x.LastName, opt => opt.Ignore());
+            CreateMap<Review, ResultReviewWithAppUsersDto>()
+                .ForMember(x => x.FirstName, opt => opt.Ignore())
+                .ForMember(x => x.LastName, opt => opt.Ignore());
 
         }
     }

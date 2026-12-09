@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MYAcademy_AirBnB.Dtos.AppUserDtos;
 using MYAcademy_AirBnB.Services.Abstract;
+using MYAcademy_AirBnB.Services.Concrete;
 
 namespace MYAcademy_AirBnB.Controllers
 {
@@ -22,6 +23,11 @@ namespace MYAcademy_AirBnB.Controllers
         {
             await _appUserService.CreateAppUserAsync(createAppUserDto);
             return RedirectToAction("AppUserList");
+        }
+        public async Task<IActionResult> AppUserList()
+        {
+            var values = await _appUserService.GetAllAppUsersAsync();
+            return View(values);
         }
     }
 }

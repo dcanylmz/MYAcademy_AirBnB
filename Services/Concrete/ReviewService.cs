@@ -88,7 +88,7 @@ namespace MYAcademy_AirBnB.Services.Concrete
         public async Task<long> GetLast30DaysReviewCountAsync()
         {
             var last30Days = DateTime.UtcNow.AddDays(-30);
-            return await _reviewCollection.CountDocumentsAsync(x => x.CreatedDate == last30Days);
+            return await _reviewCollection.CountDocumentsAsync(x => x.CreatedDate >= last30Days);
         }
 
         public async Task<long> GetPublishedReviewCountAsync()
