@@ -13,5 +13,7 @@ namespace MYAcademy_AirBnB.Services.Abstract
         Task<long> GetPublishedReviewCountAsync();
         Task<long> GetTotalReviewCountAsync();
         Task<long> GetLast30DaysReviewCountAsync();
+
+        Task<List<ResultReviewWithAppUsersDto>> GetAllReviewsWithAppUsersAsync();
     }
 }

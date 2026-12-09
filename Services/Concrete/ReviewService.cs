@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.Extensions.Options;
+using MongoDB.Bson;
 using MongoDB.Driver;
 using MYAcademy_AirBnB.Dtos.CityDtos;
 using MYAcademy_AirBnB.Dtos.ReviewDtos;
@@ -12,6 +13,7 @@ namespace MYAcademy_AirBnB.Services.Concrete
     public class ReviewService : IReviewService
     {
         private readonly IMongoCollection<Review> _reviewCollection;
+        private readonly IMongoCollection<AppUser> _appUserCollection;
         private readonly IMapper _mapper;
 
 
@@ -20,6 +22,7 @@ namespace MYAcademy_AirBnB.Services.Concrete
             var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
             var MongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
             _reviewCollection = MongoDatabase.GetCollection<Review>(mongoDbSettings.Value.ReviewCollectionName);
+            _appUserCollection = MongoDatabase.GetCollection<AppUser>(mongoDbSettings.Value.AppUserCollectionName);
             _mapper = mapper;
         }
 
@@ -40,9 +43,39 @@ namespace MYAcademy_AirBnB.Services.Concrete
             return _mapper.Map<List<ResultReviewDto>>(values);
         }
 
+        public async Task<List<ResultReviewWithAppUsersDto>> GetAllReviewsWithAppUsersAsync()
+        {
+            var reviews = await _reviewCollection.Find(x => true).ToListAsync();
+
+            var userIds = reviews
+                .Select(x => x.AppUserId)
+                .Where(x => ObjectId.TryParse(x, out _))
+                .Distinct()
+                .ToList();
+
+            var users = await _appUserCollection
+                .Find(x => userIds.Contains(x.AppUserId))
+                .ToListAsync();
+
+            var values = _mapper.Map<List<ResultReviewWithAppUsersDto>>(reviews);
+
+            foreach (var item in values)
+            {
+                var user = users.FirstOrDefault(x => x.AppUserId == item.AppUserId);
+
+                item.FirstName = user?.FirstName;
+                item.LastName = user?.LastName;
+            }
+
+            return values;
+
+        }
+
+
+
         public async Task<double> GetAverageRatingAsync()
         {
-            var values = await _reviewCollection.Find(x => x.IsActive == true && x.Status == "Onaylandi").ToListAsync();
+            var values = await _reviewCollection.Find(x => x.IsActive == true && x.Status == "Onaylandı").ToListAsync();
             return Math.Round(values.Average(x => x.Rating), 1);
         }
 
@@ -60,7 +93,7 @@ namespace MYAcademy_AirBnB.Services.Concrete
 
         public async Task<long> GetPublishedReviewCountAsync()
         {
-            return await _reviewCollection.CountDocumentsAsync(x => x.IsActive == true && x.Status == "Onaylandi");
+            return await _reviewCollection.CountDocumentsAsync(x => x.IsActive == true && x.Status == "Onaylandı");
         }
 
         public async Task<long> GetTotalReviewCountAsync()

@@ -25,9 +25,17 @@ namespace MYAcademy_AirBnB.Controllers
             return RedirectToAction("ReviewList");
         }
 
-        public async Task<IActionResult> ReviewList() { 
+        public async Task<IActionResult> ReviewList()
+        {
             var values = await _reviewService.GetAllReviewsAsync();
             return View(values);
         }
+
+        public async Task<IActionResult> ReviewList2()
+        {
+            var values = await _reviewService.GetAllReviewsWithAppUsersAsync();
+            return View(values);
+        }
+
     }
 }
