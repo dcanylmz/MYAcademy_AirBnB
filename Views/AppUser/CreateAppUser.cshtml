@@ -1,64 +1,92 @@
 ﻿@model MYAcademy_AirBnB.Dtos.AppUserDtos.CreateAppUserDto
-
 @{
-    Layout = null;
+    ViewData["Title"] = "Yeni Müşteri";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
 }
 
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Yeni Kullanıcı Ekle</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-</head>
-<body class="bg-light">
+<!-- ▼▼▼ Style Partial ▼▼▼ -->
+<!-- Kategori formunun stillerini burada da kullanıyoruz (cc-grid, cc-section, cc-field, cc-switch...).
+     Aynı CSS'i ikinci kez yazmak yerine aynı ViewComponent'i çağırıyoruz. -->
+@await Component.InvokeAsync("_CreateCategoryStyleComponentPartial")
+<!-- ▼▼▼ /Style Partial ▼▼▼ -->
+<!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
+<section class="page-head">
+    <div>
+        <h1>Yeni Müşteri</h1>
+        <p>Rezervasyon ve yorumlarda kullanılacak yeni bir müşteri kaydı oluşturun.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-action="AppUserList">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+            Müşteri Listesi
+        </a>
+    </div>
+</section>
 
-    <div class="container mt-5" style="max-width: 600px;">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0">Yeni Kullanıcı Ekle</h4>
+<div class="cc-grid">
+
+    <!-- ▼▼▼ Form ▼▼▼ -->
+    <form class="card" asp-action="CreateAppUser" method="post">
+
+        <!-- Burada gizli alan YOK:
+             AppUserId  → InsertOne sırasında MongoDB üretir
+             CreatedDate → Entity'deki varsayılan değer (DateTime.UtcNow) verir
+             IsActive    → Entity'deki varsayılan değer (true) verir -->
+        <!-- Kişisel bilgiler -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>Kişisel bilgiler</h2>
             </div>
-            <div class="card-body">
 
-                <form asp-controller="AppUser" asp-action="CreateAppUser" method="post">
+            <div class="cc-field">
+                <label asp-for="FirstName">Ad</label>
+                <input asp-for="FirstName" class="input" maxlength="50" required autocomplete="off" />
+            </div>
 
-                    <div class="mb-3">
-                        <label asp-for="FirstName" class="form-label">Ad</label>
-                        <input asp-for="FirstName" class="form-control" placeholder="Adınızı girin" />
-                    </div>
+            <div class="cc-field">
+                <label asp-for="LastName">Soyad</label>
+                <input asp-for="LastName" class="input" maxlength="50" required autocomplete="off" />
+            </div>
 
-                    <div class="mb-3">
-                        <label asp-for="LastName" class="form-label">Soyad</label>
-                        <input asp-for="LastName" class="form-control" placeholder="Soyadınızı girin" />
-                    </div>
+            <!-- Profil görseli alanı CreateAppUserDto'da olmadığı için burada yok.
+                 Eklemek istersen önce DTO'ya ProfileImageUrl alanını ekle, sonra buraya input koy. -->
+        </div>
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label">E-posta</label>
-                        <input asp-for="Email" type="email" class="form-control" placeholder="ornek@mail.com" />
-                    </div>
+        <!-- İletişim -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>İletişim</h2>
+            </div>
 
-                    <div class="mb-3">
-                        <label asp-for="PasswordHash" class="form-label">Şifre</label>
-                        <input asp-for="PasswordHash" type="password" class="form-control" placeholder="Şifrenizi girin" />
-                    </div>
+            <div class="cc-field">
+                <label asp-for="Email">E-posta</label>
+                <input asp-for="Email" type="email" class="input" required autocomplete="off" />
+            </div>
 
-                    <div class="mb-3">
-                        <label asp-for="PhoneNumber" class="form-label">Telefon</label>
-                        <input asp-for="PhoneNumber" type="tel" class="form-control" placeholder="05xx xxx xx xx" />
-                    </div>
-
-                    <div class="d-flex justify-content-between">
-                        <a asp-controller="AppUser" asp-action="Index" class="btn btn-secondary">Geri Dön</a>
-                        <button type="submit" class="btn btn-success">Kaydet</button>
-                    </div>
-
-                </form>
-
+            <div class="cc-field">
+                <label asp-for="PhoneNumber">Telefon</label>
+                <input asp-for="PhoneNumber" type="tel" class="input" placeholder="05xx xxx xx xx" autocomplete="off" />
             </div>
         </div>
-    </div>
 
-</body>
-</html>
+        <div class="cc-actions">
+            <a class="btn btn-ghost" asp-action="AppUserList">Vazgeç</a>
+            <button type="submit" class="btn btn-accent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                Müşteriyi Kaydet
+            </button>
+        </div>
+    </form>
 
+    <!-- ▼▼▼ Yan bilgi kartı ▼▼▼ -->
+    <aside class="cc-side">
+        <section class="card cc-tips">
+            <h2>İpuçları</h2>
+            <ul>
+                <li>Yeni müşteri varsayılan olarak aktif kaydedilir.</li>
+                <li>Kayıt tarihi otomatik olarak bugünün tarihi olur.</li>
+                <li>Durumu daha sonra Düzenle sayfasından değiştirebilirsiniz.</li>
+            </ul>
+        </section>
+    </aside>
+</div>
