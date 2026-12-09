@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using MYAcademy_AirBnB.Dtos.AppUserDtos;
-using MYAcademy_AirBnB.Dtos.CategoryDtos;
 using MYAcademy_AirBnB.Dtos.ReviewDtos;
 using MYAcademy_AirBnB.Entities;
 using MYAcademy_AirBnB.Services.Abstract;
@@ -34,12 +33,6 @@ namespace MYAcademy_AirBnB.Services.Concrete
         {
             await _appUserCollection.DeleteOneAsync(x => x.AppUserId == id);
         }
-        public async Task<List<ResultAppUserDto>> GetAllAppUserAsync()
-        {
-            var values = await _appUserCollection.Find(x => true).ToListAsync();
-            return _mapper.Map<List<ResultAppUserDto>>(values);
-        }
-
         public async Task<List<ResultAppUserDto>> GetAllAppUsersAsync()
         {
             var values = await _appUserCollection.Find(x => true).ToListAsync();

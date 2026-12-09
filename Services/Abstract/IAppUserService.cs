@@ -1,5 +1,4 @@
 ﻿using MYAcademy_AirBnB.Dtos.AppUserDtos;
-using MYAcademy_AirBnB.Dtos.CategoryDtos;
 
 namespace MYAcademy_AirBnB.Services.Abstract
 {
