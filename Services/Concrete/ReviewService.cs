@@ -97,7 +97,7 @@ namespace MYAcademy_AirBnB.Services.Concrete
 
         public async Task<long> GetPublishedReviewCountAsync()
         {
-            return await _reviewCollection.CountDocumentsAsync(x => x.IsActive == true && x.Status == Enums.ReviewStatus.Approved);
+            return await _reviewCollection.CountDocumentsAsync(x => x.IsActive == true && x.Status == ReviewStatus.Approved);
         }
 
         public async Task<long> GetTotalReviewCountAsync()
