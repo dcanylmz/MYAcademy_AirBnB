@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using MYAcademy_AirBnB.Dtos.AmenityDtos;
 using MYAcademy_AirBnB.Dtos.AppUserDtos;
 using MYAcademy_AirBnB.Dtos.CategoryDtos;
 using MYAcademy_AirBnB.Dtos.CityDtos;
@@ -44,6 +45,11 @@ namespace MYAcademy_AirBnB.Mapping
             CreateMap<District, UpdateDistrictDto>().ReverseMap();
             CreateMap<District, ResultDistrictDto>().ReverseMap();
             CreateMap<District, GetByIdDistrictDto>().ReverseMap();
+
+            CreateMap<Amenity, CreateAmenityDto>().ReverseMap();
+            CreateMap<Amenity, UpdateAmenityDto>().ReverseMap();
+            CreateMap<Amenity, ResultAmenityDto>().ReverseMap();
+            CreateMap<Amenity, GetByIdAmenityDto>().ReverseMap();
 
             CreateMap<Review, ResultReviewWithAppUsersDto>()
                 .ForMember(x => x.FirstName, opt => opt.Ignore())

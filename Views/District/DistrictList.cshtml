@@ -1,0 +1,421 @@
+﻿@using MYAcademy_AirBnB.Dtos.DistrictDtos
+@model List<ResultDistrictDto>
+@{
+    ViewData["Title"] = "Bölge Listesi";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    // Model null gelirse sayfa patlamasın
+    var districts = Model ?? new List<ResultDistrictDto>();
+    var activeCount = districts.Count(x => x.IsActive);
+    var showcaseCount = districts.Count(x => x.IsShowcase);
+
+    var rowNo = 0;
+}
+
+<style>
+    /* =====================================================================
+                       [CSS] DistrictList — sadece bu sayfaya ait stiller
+                       (Genel .card, .btn, .table, .badge vb. layout CSS'inden gelir)
+                       ===================================================================== */
+    .dt-table {
+        min-width: 780px
+    }
+
+        .dt-table .c-no {
+            width: 64px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums
+        }
+
+        .dt-table .c-act {
+            width: 1%;
+            white-space: nowrap
+        }
+
+    .dt-district {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0
+    }
+
+    /* Bölge görseli küçük resmi */
+    .dt-thumb {
+        position: relative;
+        width: 56px;
+        height: 42px;
+        border-radius: 8px;
+        overflow: hidden;
+        flex: none;
+        background: #F1F3F6;
+        color: #A0A7B2;
+        display: grid;
+        place-items: center
+    }
+
+        .dt-thumb img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .dt-thumb svg {
+            width: 20px;
+            height: 20px
+        }
+
+    .dt-district b {
+        display: block;
+        font-weight: 600
+    }
+
+    .dt-meta {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12.5px;
+        color: var(--muted)
+    }
+
+        .dt-meta svg {
+            width: 13px;
+            height: 13px;
+            flex: none
+        }
+
+    .dt-desc {
+        color: #4B5563;
+        max-width: 420px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden
+    }
+
+    .dt-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px
+    }
+
+    .dt-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: var(--radius-s);
+        border: 1px solid var(--line);
+        background: #fff;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        transition: background .15s,border-color .15s,color .15s
+    }
+
+        .dt-btn svg {
+            width: 16px;
+            height: 16px
+        }
+
+        .dt-btn:hover {
+            border-color: #C9CED6;
+            background: #FAFBFC
+        }
+
+        .dt-btn.is-danger {
+            color: var(--danger-tx);
+            border-color: #F2C4C2
+        }
+
+            .dt-btn.is-danger:hover {
+                background: var(--danger-bg);
+                border-color: var(--danger)
+            }
+
+    /* Arama kutusu */
+    .dt-tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--line)
+    }
+
+    .dt-search {
+        position: relative;
+        flex: 1;
+        max-width: 320px
+    }
+
+        .dt-search svg {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 17px;
+            height: 17px;
+            color: var(--muted);
+            pointer-events: none
+        }
+
+        .dt-search input {
+            width: 100%;
+            height: 38px;
+            padding: 0 12px 0 36px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-s);
+            background: #fff;
+            font: inherit;
+            font-size: 14px;
+            color: var(--text)
+        }
+
+            .dt-search input:focus {
+                outline: none;
+                border-color: var(--accent-dark);
+                box-shadow: 0 0 0 3px var(--accent-soft)
+            }
+
+    .dt-stats {
+        margin-left: auto;
+        font-size: 13px;
+        color: var(--muted);
+        white-space: nowrap
+    }
+
+        .dt-stats b {
+            color: var(--text);
+            font-weight: 600
+        }
+
+    .dt-empty {
+        padding: 40px 20px !important;
+        text-align: center;
+        color: var(--muted)
+    }
+
+        .dt-empty a {
+            color: var(--accent-dark);
+            font-weight: 600
+        }
+
+    .dt-foot {
+        padding: 14px 20px;
+        border-top: 1px solid var(--line);
+        font-size: 13.5px;
+        color: var(--muted)
+    }
+
+        .dt-foot b {
+            color: var(--text);
+            font-weight: 600
+        }
+
+    @@media (max-width:760px) {
+        .dt-table {
+            min-width: 0
+        }
+
+            .dt-table tbody tr {
+                grid-template-columns: 1fr auto
+            }
+
+            .dt-table td.c-no {
+                display: none
+            }
+
+            .dt-table td.c-district {
+                grid-column: 1
+            }
+
+            .dt-table td.c-status {
+                grid-column: 2;
+                grid-row: 1;
+                align-self: center
+            }
+
+            .dt-table td.c-desc, .dt-table td.c-act, .dt-table td.dt-empty {
+                grid-column: 1/-1;
+                grid-row: auto
+            }
+
+        .dt-tools {
+            flex-wrap: wrap;
+            padding: 12px 14px
+        }
+
+        .dt-search {
+            max-width: none;
+            flex-basis: 100%
+        }
+
+        .dt-stats {
+            margin-left: 0
+        }
+
+        .dt-actions {
+            justify-content: stretch
+        }
+
+        .dt-btn {
+            flex: 1;
+            justify-content: center
+        }
+
+        .dt-foot {
+            padding: 12px 14px
+        }
+    }
+</style>
+
+<!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
+<section class="page-head">
+    <div>
+        <h1>Bölgeler</h1>
+        <p>Konaklamaların bağlı olduğu bölgeleri (semtleri) görüntüleyin ve yönetin.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-accent" asp-action="CreateDistrict">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            Yeni Bölge
+        </a>
+    </div>
+</section>
+
+<!-- ▼▼▼ Bölge tablosu ▼▼▼ -->
+<section class="card" aria-labelledby="districtTableTitle">
+    <div class="card-head" style="padding-bottom:16px;border-bottom:1px solid var(--line)">
+        <h2 id="districtTableTitle">Tüm Bölgeler <span class="count-chip">@districts.Count</span></h2>
+        <span class="meta">Kayıt sırasına göre</span>
+    </div>
+
+    @if (districts.Any())
+    {
+        <div class="dt-tools">
+            <label class="dt-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+                <input type="search" id="districtSearch" placeholder="Bölge ara…" aria-label="Bölge ara" autocomplete="off" />
+            </label>
+            <span class="dt-stats"><b>@activeCount</b> aktif · <b>@showcaseCount</b> vitrinde</span>
+        </div>
+    }
+
+    <div class="table-wrap">
+        <table class="table dt-table">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Bölge</th>
+                    <th scope="col">Açıklama</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col" class="t-right">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!districts.Any())
+                {
+                    <tr>
+                        <td class="dt-empty" colspan="5">
+                            Henüz bölge eklenmemiş. <a asp-action="CreateDistrict">İlk bölgeyi ekleyin</a>.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in districts)
+                    {
+                        rowNo++;
+                        var hasImg = !string.IsNullOrWhiteSpace(item.ImageUrl);
+                        <tr data-search="@item.DistrictName">
+                            <td class="c-no">@rowNo</td>
+                            <td class="c-district" data-label="Bölge">
+                                <div class="dt-district">
+                                    <span class="dt-thumb">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="M20.5 15.5l-4.5-4.5-8 8.5" /></svg>
+                                        @if (hasImg)
+                                        {
+                                            <img src="@item.ImageUrl" alt="@item.DistrictName" loading="lazy" onerror="this.remove()" />
+                                        }
+                                    </span>
+                                    <div>
+                                        <b>@item.DistrictName</b>
+                                        @if (item.IsShowcase)
+                                        {
+                                            <span class="dt-meta">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z" /></svg>
+                                                Vitrinde
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="c-desc" data-label="Açıklama">
+                                <div class="dt-desc" title="@item.Description">@(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)</div>
+                            </td>
+                            <td class="c-status" data-label="Durum">
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge b-ok">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge b-done">Pasif</span>
+                                }
+                            </td>
+                            <td class="c-act">
+                                <div class="dt-actions">
+                                    <a class="dt-btn" asp-action="UpdateDistrict" asp-route-id="@item.DistrictId">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
+                                        Düzenle
+                                    </a>
+                                    <a class="dt-btn is-danger" asp-action="DeleteDistrict" asp-route-id="@item.DistrictId" data-confirm="@item.DistrictName">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" /></svg>
+                                        Sil
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    <tr id="noMatchRow" hidden>
+                        <td class="dt-empty" colspan="5">Aramanızla eşleşen bölge bulunamadı.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="dt-foot">Toplam <b>@districts.Count</b> bölge</div>
+</section>
+
+<script>
+    // Sil butonları: silmeden önce onay iste
+    document.querySelectorAll("[data-confirm]").forEach(function(a) {
+        a.addEventListener("click", function(e) {
+            var name = a.getAttribute("data-confirm");
+            if (!confirm('"' + name + '" bölgesi silinecek. Bu işlem geri alınamaz. Devam edilsin mi?')) e.preventDefault();
+        });
+    });
+
+    // Arama: bölge adına göre satırları filtrele (Türkçe karakter duyarlı)
+    (function() {
+        var input = document.getElementById("districtSearch");
+        if (!input) return;
+        var rows = document.querySelectorAll("tr[data-search]");
+        var noMatch = document.getElementById("noMatchRow");
+        var norm = function(s) { return (s || "").toLocaleLowerCase("tr-TR").trim(); };
+
+        input.addEventListener("input", function() {
+            var q = norm(input.value), visible = 0;
+            rows.forEach(function(tr) {
+                var show = !q || norm(tr.getAttribute("data-search")).indexOf(q) !== -1;
+                tr.hidden = !show;
+                if (show) visible++;
+            });
+            noMatch.hidden = visible !== 0;
+        });
+    })();
+</script>

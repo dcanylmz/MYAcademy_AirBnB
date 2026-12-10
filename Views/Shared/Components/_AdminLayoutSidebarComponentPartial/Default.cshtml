@@ -1,4 +1,13 @@
-﻿
+﻿@{
+    // Şu an açık olan sayfanın controller adı (ör. "District").
+    // Menüde hangi linkin aktif görüneceğini buna göre belirliyoruz.
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    // Link bu controller'a aitse "page" döner, değilse null.
+    // Razor, değeri null olan attribute'u HTML'e hiç yazmaz.
+    string? Active(string controller) => currentController == controller ? "page" : null;
+}
+
 <aside class="sidebar" id="sidebar" aria-label="Yönetim menüsü">
     <div class="sb-brand">
         <svg viewBox="0 0 34 34" fill="none" aria-hidden="true">
@@ -28,7 +37,7 @@
             <span class="sb-label">Rezervasyon Yönetimi</span>
             <ul class="sb-list">
                 <li>
-                    <a href="admin-reservations.html" class="sb-link" aria-current="page" title="Rezervasyon Listesi">
+                    <a href="#" class="sb-link" data-soon title="Rezervasyon Listesi">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
                         <span>Rezervasyon Listesi</span>
                     </a>
@@ -57,9 +66,23 @@
                     </a>
                 </li>
                 <li>
-                    <a href="#" class="sb-link" data-soon title="Bölgeler">
+                    <a asp-controller="District" asp-action="DistrictList" class="sb-link" aria-current="@Active("District")" title="Bölgeler">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.8-6.5-11A6.5 6.5 0 0112 3.5 6.5 6.5 0 0118.5 10c0 5.2-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
                         <span>Bölgeler</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Category" asp-action="CategoryList" class="sb-link" aria-current="@Active("Category")" title="Kategoriler">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></svg>
+                        <span>Kategoriler</span>
+                    </a>
+                </li>
+                <li>
+                    <!-- Amenity modülü bitince: href="#" ve data-soon'u sil, yerine
+                         asp-controller="Amenity" asp-action="AmenityList" yaz ve diğer linklerdeki gibi aria-current ekle -->
+                    <a href="#" class="sb-link" data-soon title="Olanaklar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0114 0M8 15.5a5.5 5.5 0 018 0" /><circle cx="12" cy="18.5" r="1" /></svg>
+                        <span>Olanaklar</span>
                     </a>
                 </li>
             </ul>
@@ -68,13 +91,13 @@
             <span class="sb-label">Müşteri Yönetimi</span>
             <ul class="sb-list">
                 <li>
-                    <a href="#" class="sb-link" data-soon title="Müşteriler">
+                    <a asp-controller="AppUser" asp-action="AppUserList" class="sb-link" aria-current="@Active("AppUser")" title="Müşteriler">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.3" /><path d="M3 19.5c.9-3.1 3.2-4.8 6-4.8s5.1 1.7 6 4.8M16 4.9a3.2 3.2 0 010 6.2M18.3 14.8c1.5.7 2.4 2.2 2.8 4.7" /></svg>
                         <span>Müşteriler</span>
                     </a>
                 </li>
                 <li>
-                    <a href="#" class="sb-link" data-soon title="Değerlendirmeler">
+                    <a asp-controller="Review" asp-action="ReviewList" class="sb-link" aria-current="@Active("Review")" title="Değerlendirmeler">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z" /></svg>
                         <span>Değerlendirmeler</span>
                     </a>

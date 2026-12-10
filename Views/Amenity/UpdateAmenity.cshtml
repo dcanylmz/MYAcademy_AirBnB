@@ -1,0 +1,189 @@
+﻿@using MYAcademy_AirBnB.Helpers
+@model MYAcademy_AirBnB.Dtos.AmenityDtos.GetByIdAmenityDto
+@{
+    ViewData["Title"] = "Olanağı Düzenle";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    // Form, veritabanından gelen mevcut değerlerle dolar.
+    var selectedIcon = Model?.AmenityIcon;
+    var isActive = Model?.IsActive ?? true;
+}
+
+<!-- ▼▼▼ Style Partial ▼▼▼ -->
+<!-- Kategori formunun stillerini kullanıyoruz (cc-grid, cc-section, cc-icons, cc-switch...) -->
+@await Component.InvokeAsync("_CreateCategoryStyleComponentPartial")
+<!-- ▼▼▼ /Style Partial ▼▼▼ -->
+<!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
+<section class="page-head">
+    <div>
+        <h1>Olanağı Düzenle</h1>
+        <p><b>@Model.AmenityName</b> olanağının bilgilerini güncelleyin.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-action="AmenityList">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+            Olanak Listesi
+        </a>
+    </div>
+</section>
+
+<div class="cc-grid">
+
+    <!-- ▼▼▼ Form ▼▼▼ -->
+    <form class="card" asp-action="UpdateAmenity" method="post" id="amenityForm" novalidate>
+        <!-- Hangi olanağın güncelleneceğini POST'a taşır -->
+        <input type="hidden" asp-for="AmenityId" />
+        <div asp-validation-summary="ModelOnly" style="margin:20px 22px 0"></div>
+
+        <!-- Temel bilgiler -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>Temel bilgiler</h2>
+                <p>Olanak adı, konaklama detay sayfasında ve filtrelerde görünür.</p>
+            </div>
+
+            <div class="cc-field">
+                <label asp-for="AmenityName">Olanak adı<span class="req">*</span></label>
+                <input asp-for="AmenityName" class="input" placeholder="Örn. Ücretsiz Wi-Fi" maxlength="40" required autocomplete="off" />
+                <div class="cc-hint-row">
+                    <span asp-validation-for="AmenityName"></span>
+                    <span class="cc-counter" data-counter-for="AmenityName" data-max="40">0/40</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- İkon -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>İkon<span style="color:var(--danger);margin-left:2px">*</span></h2>
+                <p>Olanağı temsil eden ikonu seçin.</p>
+            </div>
+            <fieldset class="cc-icons">
+                <legend class="sr-only">Olanak ikonu</legend>
+                @foreach (var icon in AmenityIcons.All)
+                {
+                    <div class="cc-icon">
+                        <!-- name="AmenityIcon" → POST'ta DTO'daki AmenityIcon alanına yerleşir -->
+                        <input type="radio" name="AmenityIcon" id="icon-@icon.Key" value="@icon.Key" checked="@(selectedIcon == icon.Key)" required />
+                        <label for="icon-@icon.Key" data-label="@icon.Label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">@Html.Raw(icon.Svg)</svg>
+                            @icon.Label
+                        </label>
+                    </div>
+                }
+            </fieldset>
+            <span asp-validation-for="AmenityIcon" style="display:block;margin-top:8px"></span>
+        </div>
+
+        <!-- Durum -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>Yayın durumu</h2>
+            </div>
+            <label class="cc-switch" for="IsActive">
+                <span>
+                    <b id="activeTitle">@(isActive ? "Aktif" : "Pasif")</b>
+                    <small id="activeHint">@(isActive ? "Olanak konaklama formlarında seçilebilir." : "Olanak kaydedilir ancak seçilemez.")</small>
+                </span>
+                <span class="cc-toggle">
+                    <input type="checkbox" id="IsActive" name="IsActive" value="true" checked="@isActive" />
+                    <span aria-hidden="true"></span>
+                </span>
+            </label>
+            <!-- Checkbox işaretli değilse "false" gönderilir -->
+            <input type="hidden" name="IsActive" value="false" />
+        </div>
+
+        <div class="cc-actions">
+            <a class="btn btn-ghost" asp-action="AmenityList">Vazgeç</a>
+            <button type="submit" class="btn btn-accent" id="saveBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                Değişiklikleri Kaydet
+            </button>
+        </div>
+    </form>
+
+    <!-- ▼▼▼ Önizleme ▼▼▼ -->
+    <aside class="cc-side" aria-label="Önizleme">
+        <section class="card">
+            <div class="card-head"><h2>Önizleme</h2><span class="meta">Konaklama detayında</span></div>
+            <div class="cc-preview">
+                <div class="cc-pv-card">
+                    <span class="cc-pv-icon pv-icon-slot"></span>
+                    <div class="cc-pv-body">
+                        <h3 class="pv-name"></h3>
+                        <span class="badge" id="pvStatus"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card cc-tips">
+            <h2>İpuçları</h2>
+            <ul>
+                <li>Kısa ve net bir ad seçin (1–3 kelime).</li>
+                <li>Pasif olanaklar listede kalır, yeni konaklamalarda seçilemez.</li>
+                <li>Bir olanağı silmek yerine pasif yapmak, ona bağlı konaklamaları etkilemez.</li>
+            </ul>
+        </section>
+    </aside>
+</div>
+
+<script>
+    (function() {
+        "use strict";
+        var form = document.getElementById("amenityForm");
+        if (!form) return;
+
+        var nameInput = form.querySelector('[name="AmenityName"]');
+        var activeInput = document.getElementById("IsActive");
+        var EMPTY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 3"><circle cx="12" cy="12" r="8"/></svg>';
+
+        function updatePreview() {
+            var name = nameInput.value.trim();
+            document.querySelectorAll(".pv-name").forEach(function(el) {
+                el.textContent = name || "Olanak adı";
+                el.classList.toggle("cc-placeholder", !name);
+            });
+
+            var checked = form.querySelector('input[name="AmenityIcon"]:checked');
+            var svg = checked ? form.querySelector('label[for="' + checked.id + '"] svg').outerHTML : EMPTY_ICON;
+            document.querySelectorAll(".pv-icon-slot").forEach(function(el) { el.innerHTML = svg; });
+
+            var on = activeInput.checked;
+            var badge = document.getElementById("pvStatus");
+            badge.className = "badge " + (on ? "b-ok" : "b-done");
+            badge.textContent = on ? "Aktif" : "Pasif";
+            document.getElementById("activeTitle").textContent = on ? "Aktif" : "Pasif";
+            document.getElementById("activeHint").textContent = on
+                ? "Olanak konaklama formlarında seçilebilir."
+                : "Olanak kaydedilir ancak seçilemez.";
+
+            // Karakter sayacı
+            document.querySelectorAll("[data-counter-for]").forEach(function(c) {
+                var input = form.querySelector('[name="' + c.getAttribute("data-counter-for") + '"]');
+                c.textContent = input.value.length + "/" + c.getAttribute("data-max");
+            });
+        }
+
+        form.addEventListener("input", updatePreview);
+        form.addEventListener("change", updatePreview);
+
+        // Basit istemci doğrulaması: ad ve ikon zorunlu
+        form.addEventListener("submit", function(e) {
+            var msgs = [];
+            if (!nameInput.value.trim()) msgs.push("Olanak adı zorunludur.");
+            if (!form.querySelector('input[name="AmenityIcon"]:checked')) msgs.push("Lütfen bir ikon seçin.");
+            if (msgs.length) {
+                e.preventDefault();
+                alert(msgs.join("\n"));
+                return;
+            }
+            var btn = document.getElementById("saveBtn");
+            btn.disabled = true;
+            btn.lastChild.textContent = " Kaydediliyor…";
+        });
+
+        updatePreview();
+    })();
+</script>

@@ -1,9 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MYAcademy_AirBnB.Dtos.CityDtos;
 using MYAcademy_AirBnB.Dtos.DistrictDtos;
 using MYAcademy_AirBnB.Services.Abstract;
-using MYAcademy_AirBnB.Services.Concrete;
-using System.Runtime.CompilerServices;
 
 namespace MYAcademy_AirBnB.Controllers
 {
@@ -18,7 +15,7 @@ namespace MYAcademy_AirBnB.Controllers
 
         public IActionResult CreateDistrict()
         {
-            return View();
+            return View(new CreateDistrictDto());
         }
 
         [HttpPost]
