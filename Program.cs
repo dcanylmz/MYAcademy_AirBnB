@@ -18,6 +18,7 @@ builder.Services.AddScoped<ICityService, CityService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IAppUserService, AppUserService>();
 builder.Services.AddScoped<IHouseService, HouseService>();
+builder.Services.AddScoped<IDistrictService, DistrictService>();
 
 
 // Add services to the container.

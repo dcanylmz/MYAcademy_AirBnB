@@ -1,12 +1,10 @@
 ﻿using AutoMapper;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
-using MYAcademy_AirBnB.Dtos.CategoryDtos;
 using MYAcademy_AirBnB.Dtos.HouseDtos;
 using MYAcademy_AirBnB.Entities;
 using MYAcademy_AirBnB.Services.Abstract;
 using MYAcademy_AirBnB.Settings;
-using SharpCompress.Compressors.ZStandard.Unsafe;
 
 namespace MYAcademy_AirBnB.Services.Concrete
 {
