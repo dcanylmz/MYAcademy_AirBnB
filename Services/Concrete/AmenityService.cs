@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 using MYAcademy_AirBnB.Dtos.AmenityDtos;
-using MYAcademy_AirBnB.Dtos.AppUserDtos;
 using MYAcademy_AirBnB.Entities;
 using MYAcademy_AirBnB.Services.Abstract;
 using MYAcademy_AirBnB.Settings;

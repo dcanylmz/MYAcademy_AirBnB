@@ -80,7 +80,7 @@
                 <li>
                     <!-- Amenity modülü bitince: href="#" ve data-soon'u sil, yerine
                          asp-controller="Amenity" asp-action="AmenityList" yaz ve diğer linklerdeki gibi aria-current ekle -->
-                    <a href="#" class="sb-link" data-soon title="Olanaklar">
+                    <a asp-controller="Amenity" asp-action="AmenityList" class="sb-link" aria-current="@Active("Amenity")" title="Olanaklar">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0114 0M8 15.5a5.5 5.5 0 018 0" /><circle cx="12" cy="18.5" r="1" /></svg>
                         <span>Olanaklar</span>
                     </a>
