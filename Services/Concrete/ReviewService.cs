@@ -75,7 +75,7 @@ namespace MYAcademy_AirBnB.Services.Concrete
 
         public async Task<double> GetAverageRatingAsync()
         {
-            var values = await _reviewCollection.Find(x => x.IsActive && x.Status == "Onaylandı").ToListAsync();
+            var values = await _reviewCollection.Find(x => x.IsActive && x.Status == Enums.ReviewStatus.Approved).ToListAsync();
 
             // Onaylı yorum yoksa Average() exception fırlatır, bu yüzden 0 döndürüyoruz
             if (!values.Any())
@@ -97,7 +97,7 @@ namespace MYAcademy_AirBnB.Services.Concrete
 
         public async Task<long> GetPublishedReviewCountAsync()
         {
-            return await _reviewCollection.CountDocumentsAsync(x => x.IsActive == true && x.Status == "Onaylandı");
+            return await _reviewCollection.CountDocumentsAsync(x => x.IsActive == true && x.Status == Enums.ReviewStatus.Approved);
         }
 
         public async Task<long> GetTotalReviewCountAsync()

@@ -21,24 +21,18 @@
     // Status metnini sekme anahtarına çevirir: published / pending / hidden
     static string TabOf(ResultReviewDto r)
     {
-        var s = (r.Status ?? "").Trim().ToLowerInvariant();
-        if (!r.IsActive || s is "reddedildi" or "gizlendi" or "rejected") return "hidden";
-        if (s is "beklemede" or "onay bekliyor" or "pending") return "pending";
+        if (!r.IsActive || r.Status == ReviewStatus.Rejected) return "hidden";
+        if (r.Status == ReviewStatus.Pending) return "pending";
         return "published";
     }
 
-    // Status metnine göre rozet rengi
-    static string BadgeOf(string status)
+    static string BadgeOf(ReviewStatus status) => status switch
     {
-        var s = (status ?? "").Trim().ToLowerInvariant();
-        return s switch
-        {
-            "onaylandı" or "onaylandi" or "yayında" or "approved" => "b-ok",
-            "beklemede" or "onay bekliyor" or "pending" => "b-wait",
-            "reddedildi" or "rejected" => "b-cancel",
-            _ => "b-done"
-        };
-    }
+        ReviewStatus.Approved => "b-ok",
+        ReviewStatus.Pending => "b-wait",
+        ReviewStatus.Rejected => "b-cancel",
+        _ => "b-done"
+    };
 
     // Uzun Id'leri kısaltır: 665f1c2a9b3e4d0012ab34cd → …ab34cd
     static string ShortId(string id) =>

@@ -1,4 +1,6 @@
-﻿namespace MYAcademy_AirBnB.Dtos.ReviewDtos
+﻿using MYAcademy_AirBnB.Enums;
+
+namespace MYAcademy_AirBnB.Dtos.ReviewDtos
 {
     public class CreateReviewDto
     {
@@ -8,6 +10,6 @@
         public int Rating { get; set; }
         public DateTime CreatedDate { get; set; }
         public bool IsActive { get; set; }
-        public string Status { get; set; }
+        public ReviewStatus Status { get; set; } = ReviewStatus.Pending;
     }
 }

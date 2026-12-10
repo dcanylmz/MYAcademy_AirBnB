@@ -10,9 +10,7 @@
     // MongoDB tarihleri UTC saklar; formda yerel saatle göstermek için ToLocalTime() kullanıyoruz.
     var createdDate = Model == null || Model.CreatedDate == default ? DateTime.Now : Model.CreatedDate.ToLocalTime();
     var isActive = Model?.IsActive ?? true;
-    var status = string.IsNullOrWhiteSpace(Model?.Status) ? "Onaylandı" : Model.Status;
-
-    var statuses = new[] { "Onaylandı", "Beklemede", "Reddedildi" };
+   
 }
 
 <style>
@@ -380,12 +378,7 @@
                 <!-- Durum -->
                 <div class="rc-field">
                     <label asp-for="Status">Onay durumu</label>
-                    <select asp-for="Status" class="rc-select">
-                        @foreach (var s in statuses)
-                        {
-                            <option value="@s" selected="@(s == status)">@s</option>
-                        }
-                    </select>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<ReviewStatus>()" class="rc-select"></select>
                     <span asp-validation-for="Status"></span>
                 </div>
 
@@ -451,7 +444,7 @@
         // "Reddedildi" seçilirse yorum otomatik gizlenir
         var status = document.getElementById("Status");
         status.addEventListener("change", function() {
-            if (status.value === "Reddedildi") { active.checked = false; activeText.textContent = "Gizli"; }
+            if (status.value === "@((int)ReviewStatus.Rejected)") { active.checked = false; activeText.textContent = "Gizli"; }
         });
     })();
 </script>

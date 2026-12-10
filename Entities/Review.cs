@@ -1,5 +1,6 @@
 ﻿using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
+using MYAcademy_AirBnB.Enums;
 
 namespace MYAcademy_AirBnB.Entities
 {
@@ -14,7 +15,9 @@ namespace MYAcademy_AirBnB.Entities
         public int Rating { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
         public bool IsActive { get; set; } = true;
-        public string Status { get; set; }
+
+        [BsonRepresentation(BsonType.String)]
+        public ReviewStatus Status { get; set; } = ReviewStatus.Pending;
 
     }
 }

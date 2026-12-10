@@ -1,5 +1,4 @@
-﻿
-@using MYAcademy_AirBnB.Dtos.ReviewDtos
+﻿@using MYAcademy_AirBnB.Dtos.ReviewDtos
 @model CreateReviewDto
 @{
     ViewData["Title"] = "Yeni Değerlendirme";
@@ -9,16 +8,14 @@
     var rating = Model?.Rating is >= 1 and <= 5 ? Model.Rating : 5;
     var createdDate = Model == null || Model.CreatedDate == default ? DateTime.Now : Model.CreatedDate;
     var isActive = Model?.IsActive ?? true;
-    var status = string.IsNullOrWhiteSpace(Model?.Status) ? "Onaylandı" : Model.Status;
 
-    var statuses = new[] { "Onaylandı", "Beklemede", "Reddedildi" };
 }
 
 <style>
     /* =====================================================================
-               [CSS] CreateReview — sadece bu sayfaya ait stiller
-               (Genel .card, .btn, .page-head vb. layout CSS'inden gelir)
-               ===================================================================== */
+                   [CSS] CreateReview — sadece bu sayfaya ait stiller
+                   (Genel .card, .btn, .page-head vb. layout CSS'inden gelir)
+                   ===================================================================== */
     .rc-body {
         padding: 22px 24px 6px
     }
@@ -129,7 +126,7 @@
         }
 
     /* Yıldız seçici — radio tabanlı, JS gerektirmez.
-       Yıldızlar ters sırada dizilir; böylece "~" ile seçilenin solundakiler de boyanır. */
+           Yıldızlar ters sırada dizilir; böylece "~" ile seçilenin solundakiler de boyanır. */
     .rc-stars-wrap {
         display: flex;
         align-items: center;
@@ -377,12 +374,7 @@
                 <!-- Durum -->
                 <div class="rc-field">
                     <label asp-for="Status">Onay durumu</label>
-                    <select asp-for="Status" class="rc-select">
-                        @foreach (var s in statuses)
-                        {
-                            <option value="@s" selected="@(s == status)">@s</option>
-                        }
-                    </select>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<ReviewStatus>()" class="rc-select"></select>
                     <span asp-validation-for="Status"></span>
                 </div>
 
@@ -428,27 +420,27 @@
 </section>
 
 <script>
-    (function () {
+    (function() {
         // Seçili yıldız sayısını yazıyla göster
         var text = document.getElementById("ratingText");
-        document.querySelectorAll('input[name="Rating"]').forEach(function (r) {
-            r.addEventListener("change", function () { text.innerHTML = r.value + "<small>/ 5</small>"; });
+        document.querySelectorAll('input[name="Rating"]').forEach(function(r) {
+            r.addEventListener("change", function() { text.innerHTML = r.value + "<small>/ 5</small>"; });
         });
 
         // Yorum karakter sayacı
         var comment = document.getElementById("Comment");
         var count = document.getElementById("commentCount");
-        if (comment) comment.addEventListener("input", function () { count.textContent = comment.value.length; });
+        if (comment) comment.addEventListener("input", function() { count.textContent = comment.value.length; });
 
         // Görünürlük anahtarı metni
         var active = document.getElementById("IsActive");
         var activeText = document.getElementById("activeText");
-        active.addEventListener("change", function () { activeText.textContent = active.checked ? "Yayında" : "Gizli"; });
+        active.addEventListener("change", function() { activeText.textContent = active.checked ? "Yayında" : "Gizli"; });
 
         // "Reddedildi" seçilirse yorum otomatik gizlenir
         var status = document.getElementById("Status");
-        status.addEventListener("change", function () {
-            if (status.value === "Reddedildi") { active.checked = false; activeText.textContent = "Gizli"; }
+        status.addEventListener("change", function() {
+             if (status.value === "@((int)ReviewStatus.Rejected)") { active.checked = false; activeText.textContent = "Gizli"; }
         });
     })();
 </script>
