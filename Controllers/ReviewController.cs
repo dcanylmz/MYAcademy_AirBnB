@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MYAcademy_AirBnB.Dtos.AppUserDtos;
 using MYAcademy_AirBnB.Dtos.ReviewDtos;
 using MYAcademy_AirBnB.Services.Abstract;
-using MYAcademy_AirBnB.Services.Concrete;
 
 namespace MYAcademy_AirBnB.Controllers
 {
