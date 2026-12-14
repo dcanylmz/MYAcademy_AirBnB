@@ -37,13 +37,17 @@ namespace MYAcademy_AirBnB.Services.Concrete
                 .Where(id => ObjectId.TryParse(id, out _))
                 .Distinct()
                 .ToList();
-
+            var districtIds = houses
+                .Select(x => x.DistrictId)
+                .Where(id => ObjectId.TryParse(id, out _))
+                .Distinct()
+                .ToList();
             var categories = await _categoryCollection
                 .Find(x => categoryIds.Contains(x.CategoryId))
                 .ToListAsync();
 
             var districts = await _districtCollection
-                .Find(x => categoryIds.Contains(x.DistrictId))
+                .Find(x => districtIds.Contains(x.DistrictId))
                 .ToListAsync();
 
             // ID → ad sözlüğü
@@ -55,8 +59,8 @@ namespace MYAcademy_AirBnB.Services.Concrete
             foreach (var item in values)
             {
                 item.CategoryName = categoryNames.GetValueOrDefault(item.CategoryId ?? "", "Bilinmeyen kategori");
-                item.CategoryName = districtNames.GetValueOrDefault(item.DistrictId ?? "", "Bilinmeyen bolge");
-                
+                item.DistrictName = districtNames.GetValueOrDefault(item.DistrictId ?? "", "Bilinmeyen bolge");
+
             }
             return values;
         }
