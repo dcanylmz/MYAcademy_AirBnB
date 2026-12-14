@@ -17,9 +17,9 @@
 
 <style>
     /* =====================================================================
-                   [CSS] AppUserList — sadece bu sayfaya ait stiller
-                   (Genel .card, .btn, .table, .badge vb. layout CSS'inden gelir)
-                   ===================================================================== */
+                           [CSS] AppUserList — sadece bu sayfaya ait stiller
+                           (Genel .card, .btn, .table, .badge vb. layout CSS'inden gelir)
+                           ===================================================================== */
     .au-table {
         min-width: 780px
     }
@@ -324,6 +324,7 @@
                 <tr>
                     <th scope="col">#</th>
                     <th scope="col">Müşteri</th>
+                    <th scope="col">Ülke</th>
                     <th scope="col">İletişim</th>
                     <th scope="col">Kayıt Tarihi</th>
                     <th scope="col">Durum</th>
@@ -365,6 +366,11 @@
                                     <div>
                                         <b>@(string.IsNullOrWhiteSpace(fullName) ? "—" : fullName)</b>
                                     </div>
+                                </div>
+                            </td>
+                            <td class="c-contact" data-label="Ülke">
+                                <div class="au-contact">
+                                    <span>@(string.IsNullOrWhiteSpace(item.Country) ? "—" : item.Country)</span>
                                 </div>
                             </td>
                             <td class="c-contact" data-label="İletişim">
