@@ -20,6 +20,6 @@
         public bool IsActive { get; set; }
         public bool IsFeatured { get; set; }
 
-        public DateTime CreatedDate { get; set; }
+        public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
     }
 }

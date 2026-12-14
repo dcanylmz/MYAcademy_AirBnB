@@ -24,7 +24,7 @@ namespace MYAcademy_AirBnB.Entities
         public List<string> Images { get; set; } = new();
         public List<string> AmenityIds { get; set; } = new();
         public bool IsActive { get; set; } = true;
-        public bool IsFeatured { get; set; } = true;
+        public bool IsFeatured { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
 
     }
