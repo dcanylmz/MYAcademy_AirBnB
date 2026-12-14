@@ -68,7 +68,7 @@ namespace MYAcademy_AirBnB.Controllers
 
         public async Task<IActionResult> HouseList()
         {
-            var values = await _houseService.GetAllHousesAsync();
+            var values = await _houseService.GetAllHousesWithDetailsAsync();
             return View(values);
         }
     }

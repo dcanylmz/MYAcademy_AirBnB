@@ -15,6 +15,8 @@
         public int BathroomCount { get; set; }
         public int SquareMeters { get; set; }
         public string ImageUrl { get; set; }
+        public string CategoryName { get; set; }
+        public string DistrictName { get; set; }
 
         public List<string> Images { get; set; }
         public List<string> AmenityIds { get; set; }
