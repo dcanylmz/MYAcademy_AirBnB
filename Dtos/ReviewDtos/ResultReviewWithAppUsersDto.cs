@@ -7,6 +7,7 @@ namespace MYAcademy_AirBnB.Dtos.ReviewDtos
         public string ReviewId { get; set; }
         public string HouseId { get; set; }
         public string AppUserId { get; set; }
+        public string HouseTitle { get; set; }
         public string Comment { get; set; }
         public int Rating { get; set; }
         public DateTime CreatedDate { get; set; }

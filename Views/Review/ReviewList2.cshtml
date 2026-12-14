@@ -22,6 +22,7 @@
             <thead class="table-dark">
                 <tr>
                     <th>Ad Soyad</th>
+                    <th>Konaklama</th>
                     <th>Yorum</th>
                     <th>Puan</th>
                     <th>Tarih</th>
@@ -32,6 +33,7 @@
                 {
                     <tr>
                         <td>@item.FirstName @item.LastName</td>
+                        <td>@item.HouseTitle</td>
                         <td>@item.Comment</td>
                         <td>@item.Rating / 5</td>
                         <td>@item.CreatedDate.ToString("dd.MM.yyyy")</td>

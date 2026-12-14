@@ -14,6 +14,7 @@ namespace MYAcademy_AirBnB.Services.Concrete
     {
         private readonly IMongoCollection<Review> _reviewCollection;
         private readonly IMongoCollection<AppUser> _appUserCollection;
+        private readonly IMongoCollection<House> _houseCollection;
         private readonly IMapper _mapper;
 
 
@@ -23,6 +24,7 @@ namespace MYAcademy_AirBnB.Services.Concrete
             var MongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
             _reviewCollection = MongoDatabase.GetCollection<Review>(mongoDbSettings.Value.ReviewCollectionName);
             _appUserCollection = MongoDatabase.GetCollection<AppUser>(mongoDbSettings.Value.AppUserCollectionName);
+            _houseCollection = MongoDatabase.GetCollection<House>(mongoDbSettings.Value.HouseCollectionName);
             _mapper = mapper;
         }
 
@@ -47,9 +49,10 @@ namespace MYAcademy_AirBnB.Services.Concrete
         {
             var reviews = await _reviewCollection.Find(x => true).ToListAsync();
 
+            // --- Kullanıcılar ---
             var userIds = reviews
                 .Select(x => x.AppUserId)
-                .Where(x => ObjectId.TryParse(x, out _))
+                .Where(id => ObjectId.TryParse(id, out _))
                 .Distinct()
                 .ToList();
 
@@ -57,18 +60,35 @@ namespace MYAcademy_AirBnB.Services.Concrete
                 .Find(x => userIds.Contains(x.AppUserId))
                 .ToListAsync();
 
-            var values = _mapper.Map<List<ResultReviewWithAppUsersDto>>(reviews);
+            // Bu sefer değer olarak sadece adı değil, kullanıcının kendisini tutuyoruz.
+            // Çünkü hem FirstName hem LastName lazım.
+            var userDict = users.ToDictionary(x => x.AppUserId);
 
+            // --- Evler ---
+            var houseIds = reviews
+                .Select(x => x.HouseId)
+                .Where(id => ObjectId.TryParse(id, out _))
+                .Distinct()
+                .ToList();
+
+            var houses = await _houseCollection
+                .Find(x => houseIds.Contains(x.HouseId))
+                .ToListAsync();
+
+            var houseTitles = houses.ToDictionary(x => x.HouseId, x => x.Title);
+
+            // --- Birleştir ---
+            var values = _mapper.Map<List<ResultReviewWithAppUsersDto>>(reviews);
             foreach (var item in values)
             {
-                var user = users.FirstOrDefault(x => x.AppUserId == item.AppUserId);
+                var user = userDict.GetValueOrDefault(item.AppUserId ?? "");
+                item.FirstName = user?.FirstName ?? "Bilinmeyen";
+                item.LastName = user?.LastName ?? "kullanıcı";
 
-                item.FirstName = user?.FirstName;
-                item.LastName = user?.LastName;
+                item.HouseTitle = houseTitles.GetValueOrDefault(item.HouseId ?? "", "Bilinmeyen konaklama");
             }
 
             return values;
-
         }
 
 
