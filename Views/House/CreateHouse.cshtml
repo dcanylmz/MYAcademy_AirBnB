@@ -1,0 +1,344 @@
+﻿@using MYAcademy_AirBnB.Dtos.HouseDtos
+@using MYAcademy_AirBnB.Dtos.AmenityDtos
+@using MYAcademy_AirBnB.Helpers
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model CreateHouseDto
+@{
+    ViewData["Title"] = "Yeni Konaklama";
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+
+    // Controller'ın LoadDropdownsAsync() metodunda doldurduğu listeler.
+    // ViewBag boş gelirse (ör. LoadDropdownsAsync çağrılmadıysa) sayfa çökmesin diye "?? new()" kullanıyoruz.
+    var categories = ViewBag.Categories as List<SelectListItem> ?? new List<SelectListItem>();
+    var districts = ViewBag.Districts as List<SelectListItem> ?? new List<SelectListItem>();
+    var amenities = ViewBag.Amenities as List<ResultAmenityDto> ?? new List<ResultAmenityDto>();
+
+    // Galeri için 4 adet URL kutusu. Hepsinin name'i "Images" → Model Binding bunları listeye toplar.
+    const int galleryInputCount = 4;
+}
+
+<!-- Kategori formunun stillerini kullanıyoruz (cc-grid, cc-section, cc-field, cc-icons, cc-switch...) -->
+@await Component.InvokeAsync("_CreateCategoryStyleComponentPartial")
+
+<style>
+    /* Bu sayfaya özel küçük eklemeler */
+    .hc-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px
+    }
+
+        .hc-row.is-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr))
+        }
+
+        .hc-row .cc-field + .cc-field {
+            margin-top: 0
+        }
+
+        .hc-row + .hc-row, .cc-field + .hc-row, .hc-row + .cc-field {
+            margin-top: 16px
+        }
+
+    .hc-gallery {
+        display: grid;
+        gap: 8px
+    }
+
+    .hc-pv-img {
+        aspect-ratio: 4/3;
+        border-radius: var(--radius);
+        background: #F3F4F6 center/cover no-repeat;
+        display: grid;
+        place-items: center;
+        color: #A0A7B2
+    }
+
+        .hc-pv-img svg {
+            width: 40px;
+            height: 40px
+        }
+
+    .hc-pv-body {
+        padding: 14px 4px 4px
+    }
+
+        .hc-pv-body h3 {
+            font-size: 15px;
+            font-weight: 700
+        }
+
+        .hc-pv-body p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        .hc-pv-body b {
+            display: block;
+            margin-top: 8px;
+            font-size: 15px
+        }
+
+    @@media (max-width: 720px) {
+        .hc-row, .hc-row.is-3 {
+            grid-template-columns: 1fr
+        }
+    }
+</style>
+
+<!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
+<section class="page-head">
+    <div>
+        <h1>Yeni Konaklama</h1>
+        <p>Sitede listelenecek yeni bir konaklama ekleyin.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-action="HouseList">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+            Konaklama Listesi
+        </a>
+    </div>
+</section>
+
+<div class="cc-grid">
+
+    <!-- ▼▼▼ Form ▼▼▼ -->
+    <form class="card" asp-action="CreateHouse" method="post" id="houseForm">
+        <div asp-validation-summary="ModelOnly" style="margin:20px 22px 0"></div>
+
+        <!-- 1) Temel bilgiler -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>Temel bilgiler</h2>
+                <p>Misafirlerin listede ve detay sayfasında göreceği bilgiler.</p>
+            </div>
+
+            <div class="cc-field">
+                <label asp-for="Title">Başlık<span class="req">*</span></label>
+                <input asp-for="Title" class="input" placeholder="Örn. Bahçeli, şehir merkezine yakın loft" maxlength="80" required autocomplete="off" />
+            </div>
+
+            <div class="cc-field">
+                <label asp-for="Description">Açıklama</label>
+                <textarea asp-for="Description" placeholder="Evi, çevresini ve misafirlerin bilmesi gerekenleri anlatın." maxlength="1500"></textarea>
+            </div>
+        </div>
+
+        <!-- 2) Kategori ve konum: REFERENCE alanlar → dropdown -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>Kategori ve konum</h2>
+                <p>Listede yalnızca aktif kategori ve bölgeler görünür.</p>
+            </div>
+
+            <div class="hc-row">
+                <div class="cc-field">
+                    <label asp-for="CategoryId">Kategori<span class="req">*</span></label>
+                    <!-- Text = kategori adı (görünen), Value = CategoryId (gönderilen) -->
+                    <select asp-for="CategoryId" asp-items="categories" class="select" required>
+                        <option value="">Kategori seçin</option>
+                    </select>
+                </div>
+
+                <div class="cc-field">
+                    <label asp-for="DistrictId">Bölge<span class="req">*</span></label>
+                    <select asp-for="DistrictId" asp-items="districts" class="select" required>
+                        <option value="">Bölge seçin</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Adres: EMBED alan → düz metin -->
+            <div class="cc-field">
+                <label asp-for="Address">Adres</label>
+                <input asp-for="Address" class="input" placeholder="Sokak, numara" autocomplete="off" />
+            </div>
+        </div>
+
+        <!-- 3) Fiyat ve kapasite -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>Fiyat ve kapasite</h2>
+            </div>
+
+            <div class="hc-row">
+                <div class="cc-field">
+                    <label asp-for="PricePerNight">Gecelik fiyat (₺)<span class="req">*</span></label>
+                    <input asp-for="PricePerNight" type="number" min="0" step="1" class="input" required />
+                </div>
+                <div class="cc-field">
+                    <label asp-for="GuestCapacity">Misafir kapasitesi<span class="req">*</span></label>
+                    <input asp-for="GuestCapacity" type="number" min="1" max="30" class="input" required />
+                </div>
+            </div>
+
+            <div class="hc-row is-3">
+                <div class="cc-field">
+                    <label asp-for="BedroomCount">Yatak odası</label>
+                    <input asp-for="BedroomCount" type="number" min="0" class="input" />
+                </div>
+                <div class="cc-field">
+                    <label asp-for="BedCount">Yatak</label>
+                    <input asp-for="BedCount" type="number" min="0" class="input" />
+                </div>
+                <div class="cc-field">
+                    <label asp-for="BathroomCount">Banyo</label>
+                    <input asp-for="BathroomCount" type="number" min="0" class="input" />
+                </div>
+            </div>
+
+            <div class="hc-row">
+                <div class="cc-field">
+                    <label asp-for="SquareMeters">Alan (m²)</label>
+                    <input asp-for="SquareMeters" type="number" min="0" class="input" />
+                </div>
+            </div>
+        </div>
+
+        <!-- 4) Olanaklar: REFERENCE LİSTESİ → checkbox -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>Olanaklar</h2>
+                <p>Konaklamada bulunan olanakları işaretleyin. Birden fazla seçebilirsiniz.</p>
+            </div>
+
+            @if (!amenities.Any())
+            {
+                <p style="font-size:13.5px;color:var(--muted)">
+                    Henüz aktif olanak yok. <a asp-controller="Amenity" asp-action="CreateAmenity">Olanak ekleyin</a>.
+                </p>
+            }
+            else
+            {
+                <fieldset class="cc-icons">
+                    <legend class="sr-only">Olanaklar</legend>
+                    @foreach (var amenity in amenities)
+                    {
+                        <div class="cc-icon">
+                            <!-- Hepsinin name'i aynı: "AmenityIds". İşaretli olanlar liste olarak gönderilir. -->
+                            <input type="checkbox" name="AmenityIds" id="am-@amenity.AmenityId" value="@amenity.AmenityId"
+                                   checked="@(Model.AmenityIds?.Contains(amenity.AmenityId) == true)" />
+                            <label for="am-@amenity.AmenityId">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">@Html.Raw(AmenityIcons.GetSvg(amenity.AmenityIcon))</svg>
+                                @amenity.AmenityName
+                            </label>
+                        </div>
+                    }
+                </fieldset>
+            }
+        </div>
+
+        <!-- 5) Görseller: EMBED -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>Görseller</h2>
+                <p>Kapak görseli listelerde, galeri görselleri detay sayfasında gösterilir.</p>
+            </div>
+
+            <div class="cc-field">
+                <label asp-for="ImageUrl">Kapak görseli (URL)</label>
+                <input asp-for="ImageUrl" class="input" placeholder="https://..." autocomplete="off" />
+            </div>
+
+            <div class="cc-field">
+                <label>Galeri görselleri (URL)</label>
+                <div class="hc-gallery">
+                    @for (var i = 0; i < galleryInputCount; i++)
+                    {
+                        <!-- Hepsinin name'i "Images" → List<string> Images alanına toplanır.
+                             Boş bırakılanlar da listeye girer; serviste temizlenmeli. -->
+                        <input name="Images" class="input" placeholder="https://... (@(i + 1). görsel)"
+                               value="@(Model.Images?.ElementAtOrDefault(i))" autocomplete="off" />
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- 6) Yayın durumu -->
+        <div class="cc-section">
+            <div class="cc-section-head">
+                <h2>Yayın durumu</h2>
+            </div>
+
+            <label class="cc-switch" for="IsActive">
+                <span>
+                    <b>Yayında</b>
+                    <small>Kapalıysa konaklama kaydedilir ama sitede gösterilmez.</small>
+                </span>
+                <span class="cc-toggle">
+                    <input asp-for="IsActive" type="checkbox" />
+                    <span aria-hidden="true"></span>
+                </span>
+            </label>
+
+            <label class="cc-switch" for="IsFeatured" style="margin-top:12px">
+                <span>
+                    <b>Öne çıkar</b>
+                    <small>Açıksa ana sayfadaki "Öne çıkan konaklamalar" alanında gösterilir.</small>
+                </span>
+                <span class="cc-toggle">
+                    <input asp-for="IsFeatured" type="checkbox" />
+                    <span aria-hidden="true"></span>
+                </span>
+            </label>
+        </div>
+
+        <div class="cc-actions">
+            <a class="btn btn-ghost" asp-action="HouseList">Vazgeç</a>
+            <button type="submit" class="btn btn-accent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                Konaklamayı Kaydet
+            </button>
+        </div>
+    </form>
+
+    <!-- ▼▼▼ Önizleme ▼▼▼ -->
+    <aside class="cc-side" aria-label="Önizleme">
+        <section class="card" style="padding:16px">
+            <div class="card-head" style="padding:0 0 12px"><h2>Önizleme</h2><span class="meta">Liste kartı</span></div>
+            <div class="hc-pv-img" id="pvImg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" /></svg>
+            </div>
+            <div class="hc-pv-body">
+                <h3 id="pvTitle">Konaklama başlığı</h3>
+                <p id="pvMeta">Bölge · Kategori</p>
+                <p id="pvGuests"></p>
+                <b id="pvPrice"></b>
+            </div>
+        </section>
+    </aside>
+</div>
+
+<script>
+    // Önizleme kartını formdaki değerlere göre günceller (sadece görsel bir yardım; kayda etkisi yok)
+    (function() {
+        var form = document.getElementById("houseForm");
+        if (!form) return;
+        var $ = function(name) { return form.querySelector('[name="' + name + '"]'); };
+        var selectedText = function(sel) { return sel && sel.value ? sel.options[sel.selectedIndex].text : ""; };
+
+        function update() {
+            document.getElementById("pvTitle").textContent = $("Title").value.trim() || "Konaklama başlığı";
+
+            var meta = [selectedText($("DistrictId")), selectedText($("CategoryId"))].filter(Boolean).join(" · ");
+            document.getElementById("pvMeta").textContent = meta || "Bölge · Kategori";
+
+            var guests = $("GuestCapacity").value, rooms = $("BedroomCount").value;
+            document.getElementById("pvGuests").textContent =
+                (guests ? guests + " misafir" : "") + (rooms ? " · " + rooms + " yatak odası" : "");
+
+            var price = Number($("PricePerNight").value);
+            document.getElementById("pvPrice").textContent = price > 0 ? price.toLocaleString("tr-TR") + " ₺ / gece" : "";
+
+            var img = $("ImageUrl").value.trim();
+            var box = document.getElementById("pvImg");
+            box.style.backgroundImage = img ? 'url("' + img.replace(/"/g, "") + '")' : "";
+            box.firstElementChild.style.display = img ? "none" : "";
+        }
+
+        form.addEventListener("input", update);
+        form.addEventListener("change", update);
+        update();
+    })();
+</script>

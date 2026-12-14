@@ -17,7 +17,7 @@
 
         public List<string> Images { get; set; }
         public List<string> AmenityIds { get; set; }
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; } = true;
         public bool IsFeatured { get; set; }
 
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;

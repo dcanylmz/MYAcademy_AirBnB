@@ -23,6 +23,9 @@ namespace MYAcademy_AirBnB.Services.Concrete
         public async Task CreateHouseAsync(CreateHouseDto createHouseDto)
         {
             var houses = _mapper.Map<House>(createHouseDto);
+            createHouseDto.Images = createHouseDto.Images?
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .ToList() ?? new();
             await _houseCollection.InsertOneAsync(houses);
         }
 
