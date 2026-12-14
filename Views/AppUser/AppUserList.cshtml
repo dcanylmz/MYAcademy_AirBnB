@@ -352,7 +352,7 @@
                         var initials = (string.IsNullOrWhiteSpace(item.FirstName) ? "" : item.FirstName.Substring(0, 1))
                                      + (string.IsNullOrWhiteSpace(item.LastName) ? "" : item.LastName.Substring(0, 1));
 
-                        <tr data-search="@($"{fullName} {item.Email} {item.PhoneNumber}")">
+                        <tr data-search="@($"{fullName} {item.Email} {item.PhoneNumber} {item.Country}")">
                             <td class="c-no">@rowNo</td>
                             <td class="c-user" data-label="Müşteri">
                                 <div class="au-user">

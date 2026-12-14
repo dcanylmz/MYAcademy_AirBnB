@@ -1,0 +1,73 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using MYAcademy_AirBnB.Dtos.HouseDtos;
+using MYAcademy_AirBnB.Dtos.ReviewDtos;
+using MYAcademy_AirBnB.Services.Abstract;
+using MYAcademy_AirBnB.Services.Concrete;
+
+namespace MYAcademy_AirBnB.Controllers
+{
+    public class HouseController : Controller
+    {
+        private readonly IHouseService _houseService;
+        private readonly ICategoryService _categoryService;
+        private readonly IDistrictService _districtService;
+
+        public HouseController(IHouseService houseService,
+                               ICategoryService categoryService,
+                               IDistrictService districtService)
+        {
+            _houseService = houseService;
+            _categoryService = categoryService;
+            _districtService = districtService;
+        }
+        private async Task LoadDropdownsAsync()
+        {
+            var categories = await _categoryService.GetAllCategoriesAsync();
+            ViewBag.Categories = categories
+                .Where(x => x.IsActive)                          // pasif kategori seçilemesin
+                .Select(x => new SelectListItem
+                {
+                    Text = x.CategoryName,                       // kullanıcı bunu görür
+                    Value = x.CategoryId                         // form bunu gönderir
+                })
+                .ToList();
+
+
+            // Bölgeler için de aynısı → ViewBag.Districts
+            var districts = await _districtService.GetAllDistrictsAsync();
+
+            ViewBag.Districts = districts
+                .Where(x => x.IsActive)
+                .Select(x => new SelectListItem
+                {
+                    Text = x.DistrictName,
+                    Value = x.DistrictId
+                })
+                .ToList();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CreateHouse()
+        {
+            await LoadDropdownsAsync();
+            return View(new CreateHouseDto());
+        }
+
+        [HttpPost]
+
+        public async Task<IActionResult> CreateHouse(CreateHouseDto createHouseDto)
+        {
+            await _houseService.CreateHouseAsync(createHouseDto);
+            return RedirectToAction("HouseList");
+        }
+
+        public async Task<IActionResult> HouseList()
+        {
+            var values = await _houseService.GetAllHousesAsync();
+            return View(values);
+        }
+    }
+
+
+}
