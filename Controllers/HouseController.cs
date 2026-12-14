@@ -1,9 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MYAcademy_AirBnB.Dtos.HouseDtos;
-using MYAcademy_AirBnB.Dtos.ReviewDtos;
 using MYAcademy_AirBnB.Services.Abstract;
-using MYAcademy_AirBnB.Services.Concrete;
 
 namespace MYAcademy_AirBnB.Controllers
 {
@@ -12,14 +10,17 @@ namespace MYAcademy_AirBnB.Controllers
         private readonly IHouseService _houseService;
         private readonly ICategoryService _categoryService;
         private readonly IDistrictService _districtService;
+        private readonly IAmenityService _amenityService;
 
         public HouseController(IHouseService houseService,
                                ICategoryService categoryService,
-                               IDistrictService districtService)
+                               IDistrictService districtService,
+                               IAmenityService amenityService)
         {
             _houseService = houseService;
             _categoryService = categoryService;
             _districtService = districtService;
+            _amenityService = amenityService;
         }
         private async Task LoadDropdownsAsync()
         {
@@ -45,6 +46,9 @@ namespace MYAcademy_AirBnB.Controllers
                     Value = x.DistrictId
                 })
                 .ToList();
+
+            var amenities = await _amenityService.GetAllAmenitiesAsync();
+            ViewBag.Amenities = amenities.Where(x => x.IsActive).ToList();
         }
 
         [HttpGet]
