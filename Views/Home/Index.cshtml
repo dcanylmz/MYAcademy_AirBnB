@@ -1,8 +1,194 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using MYAcademy_AirBnB.Dtos.StayDtos
+@model HomePageDto
+@{
+    ViewData["Title"] = L["Ana sayfa"];
+    var heroImage = Model.FeaturedHouses.FirstOrDefault()?.ImageUrl ?? Model.Districts.FirstOrDefault()?.ImageUrl;
+    var today = DateTime.Today;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    @if (!string.IsNullOrWhiteSpace(heroImage))
+    {
+        <div class="hero-bg" style="background-image:url('@heroImage')"></div>
+    }
+    <div class="container">
+        <span class="eyebrow" style="color:#F0C98A">@L["Stayora · İstanbul"]</span>
+        <h1>@L["Boğaz'ın iki yakasında, size göre bir ev."]</h1>
+        <p class="lead">@L["Tarihi yarımadadan Boğaz kıyısına; özenle seçilmiş evlerde şehrin bir parçası gibi konaklayın."]</p>
+
+        <div class="hero-stats">
+            <div><b>@Model.HouseCount</b><span>@L["konaklama"]</span></div>
+            <div><b>@Model.DistrictCount</b><span>@L["semt"]</span></div>
+            <div><b>@Model.AverageRating.ToString("0.0") ★</b><span>@Model.ReviewCount @L["misafir yorumu"]</span></div>
+        </div>
+
+        <form class="search-bar" asp-controller="Stays" asp-action="Index" method="get">
+            <div class="field">
+                <label for="hDistrict">@L["Semt"]</label>
+                <select class="select" id="hDistrict" name="DistrictId">
+                    <option value="">@L["Tüm semtler"]</option>
+                    @foreach (var d in Model.Districts)
+                    {
+                        <option value="@d.DistrictId">@d.DistrictName</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="hIn">@L["Giriş"]</label>
+                <input class="input" type="date" id="hIn" name="CheckIn" min="@today.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="field">
+                <label for="hOut">@L["Çıkış"]</label>
+                <input class="input" type="date" id="hOut" name="CheckOut" min="@today.AddDays(1).ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="field">
+                <label for="hGuests">@L["Misafir"]</label>
+                <input class="input" type="number" id="hGuests" name="Guests" min="1" max="20" value="2" />
+            </div>
+            <button class="btn btn-primary" type="submit">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+                @L["Ara"]
+            </button>
+        </form>
+    </div>
+</section>
+
+@if (Model.Districts.Any())
+{
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">@L["Popüler semtler"]</span>
+                    <h2>@L["İstanbul'u semt semt keşfedin"]</h2>
+                </div>
+                <a asp-controller="Stays" asp-action="Index">@L["Tümünü gör"] →</a>
+            </div>
+            <div class="district-grid">
+                @foreach (var d in Model.Districts.Take(8))
+                {
+                    <a class="district-card" asp-controller="Stays" asp-action="Index" asp-route-DistrictId="@d.DistrictId">
+                        @if (!string.IsNullOrWhiteSpace(d.ImageUrl))
+                        {
+                            <img src="@d.ImageUrl" alt="@d.DistrictName" loading="lazy" />
+                        }
+                        <div class="dc-body">
+                            <h3>@d.DistrictName</h3>
+                            <span>@d.HouseCount @L["konaklama"]@(d.HouseCount > 0 ? $" · {L["ort."]} {d.AveragePrice.ToTry()}" : "")</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.Categories.Any())
+{
+    <section class="section" style="padding-top:0">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">@L["Kategoriler"]</span>
+                    <h2>@L["Nasıl bir konaklama arıyorsunuz?"]</h2>
+                </div>
+            </div>
+            <div class="cat-row">
+                @foreach (var c in Model.Categories)
+                {
+                    Model.CategoryHouseCounts.TryGetValue(c.CategoryId, out var count);
+                    <a class="cat-tile" asp-controller="Stays" asp-action="Index" asp-route-CategoryId="@c.CategoryId">
+                        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">@Html.Raw(CategoryIcons.GetSvg(c.Icon))</svg></span>
+                        <b>@c.CategoryName</b>
+                        <small>@count @L["konaklama"]</small>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.FeaturedHouses.Any())
+{
+    <section class="section" style="padding-top:0">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">@L["Öne çıkanlar"]</span>
+                    <h2>@L["Misafirlerimizin favorileri"]</h2>
+                </div>
+                <a asp-controller="Stays" asp-action="Index" asp-route-sort="rating">@L["Tümünü gör"] →</a>
+            </div>
+            <div class="house-grid cols-4">
+                @foreach (var h in Model.FeaturedHouses)
+                {
+                    <partial name="_HouseCard" model="h" />
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="ai-band">
+            <div>
+                <span class="eyebrow" style="color:#F0C98A">✦ @L["AI Asistan"]</span>
+                <h2>@L["Ne istediğinizi yazın, size uygun evi bulalım."]</h2>
+                <p>@L["Bütçenizi, kişi sayınızı ve beklentinizi kendi cümlelerinizle anlatın. Asistan yalnızca sitemizdeki gerçek ilanlardan öneri yapar."]</p>
+                <a class="btn btn-primary" style="margin-top:18px" asp-controller="Assistant" asp-action="Index">@L["Asistanı dene"]</a>
+            </div>
+            <div class="examples">
+                <a asp-controller="Assistant" asp-action="Index" asp-route-q="@L["4 kişilik aile için Boğaz manzaralı, gecelik 8.000 TL altı bir ev"]">“@L["4 kişilik aile için Boğaz manzaralı, gecelik 8.000 TL altı bir ev"]”</a>
+                <a asp-controller="Assistant" asp-action="Index" asp-route-q="@L["Kadıköy'de çalışma alanı ve Wi-Fi olan sessiz bir daire"]">“@L["Kadıköy'de çalışma alanı ve Wi-Fi olan sessiz bir daire"]”</a>
+                <a asp-controller="Assistant" asp-action="Index" asp-route-q="@L["Sultanahmet'e yürüme mesafesinde tarihi bir ev"]">“@L["Sultanahmet'e yürüme mesafesinde tarihi bir ev"]”</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.Reviews.Any())
+{
+    <section class="section" style="padding-top:0">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">@L["Misafir yorumları"]</span>
+                    <h2>@L["Konaklayanlar ne diyor?"]</h2>
+                </div>
+            </div>
+            <div class="review-grid">
+                @foreach (var r in Model.Reviews.Take(6))
+                {
+                    var (on, off) = UiHelper.Stars(r.Rating);
+                    <article class="review-card">
+                        <span class="stars">@(new string('★', on))<span class="off">@(new string('★', off))</span></span>
+                        <p>“@r.Comment”</p>
+                        <div class="review-who">
+                            <span class="avatar">@UiHelper.Initials(r.FirstName, r.LastName)</span>
+                            <div>
+                                <b>@r.FirstName @(string.IsNullOrEmpty(r.LastName) ? "" : r.LastName[..1] + ".")</b>
+                                <small><a asp-controller="Stays" asp-action="Detail" asp-route-id="@r.HouseId">@r.HouseTitle</a></small>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        // Giriş tarihi seçilince çıkış tarihi en az bir gün sonrası olsun
+        (function () {
+            const i = document.getElementById("hIn"), o = document.getElementById("hOut");
+            i.addEventListener("change", () => {
+                if (!i.value) return;
+                const d = new Date(i.value); d.setDate(d.getDate() + 1);
+                const min = d.toISOString().slice(0, 10);
+                o.min = min; if (!o.value || o.value < min) o.value = min;
+            });
+        })();
+    </script>
+}

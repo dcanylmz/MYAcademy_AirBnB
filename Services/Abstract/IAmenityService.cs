@@ -1,4 +1,4 @@
-﻿using MYAcademy_AirBnB.Dtos.AmenityDtos;
+using MYAcademy_AirBnB.Dtos.AmenityDtos;
 
 namespace MYAcademy_AirBnB.Services.Abstract
 {
@@ -10,5 +10,6 @@ namespace MYAcademy_AirBnB.Services.Abstract
         Task CreateAmenityAsync(CreateAmenityDto createAmenityDto);
         Task DeleteAmenityAsync(string id);
         Task UpdateAmenityAsync(UpdateAmenityDto updateAmenityDto);
+        Task<long> GetHouseCountAsync(string amenityId);
     }
 }

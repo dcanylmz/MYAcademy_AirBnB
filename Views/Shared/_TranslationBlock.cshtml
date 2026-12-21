@@ -1,0 +1,39 @@
+@model TranslationBlockModel
+@*
+    Veritabanındaki çevrilebilir içerik için EN/DE alanları.
+    Formdan "NameTranslations[en]" gibi isimlerle gönderilir; Model Binding bunu Dictionary<string,string>'e çevirir.
+    "AI ile çevir" butonu Türkçe kaynağı Gemini ile çevirip bu alanları doldurur (bonus).
+*@
+@{
+    var map = Model.Fields.ToDictionary(f => f.Key, f => new
+    {
+        source = f.SourceSelector,
+        targets = new Dictionary<string, string> { ["en"] = $"#{f.Property}_en", ["de"] = $"#{f.Property}_de" }
+    });
+    string V(TranslationField f, string lang) => f.Values != null && f.Values.TryGetValue(lang, out var v) ? v : "";
+}
+<div class="tr-block">
+    <div class="tr-block-head">
+        <div><b>@L["Çeviriler"]</b> <small>@L["Boş bırakılırsa Türkçe metin gösterilir."]</small></div>
+        <button type="button" class="btn btn-ghost btn-sm" data-ai-translate="@Json.Serialize(map)">✦ @L["AI ile çevir"]</button>
+    </div>
+    <div class="af-grid">
+        @foreach (var f in Model.Fields)
+        {
+            foreach (var lang in new[] { "en", "de" })
+            {
+                <div class="af-field">
+                    <label for="@(f.Property)_@lang"><span class="tr-flag">@lang.ToUpperInvariant()</span>@f.Label</label>
+                    @if (f.Multiline)
+                    {
+                        <textarea id="@(f.Property)_@lang" name="@(f.Property)[@lang]" rows="3" class="input" style="height:auto;padding:8px 12px">@V(f, lang)</textarea>
+                    }
+                    else
+                    {
+                        <input id="@(f.Property)_@lang" name="@(f.Property)[@lang]" value="@V(f, lang)" class="input" />
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>

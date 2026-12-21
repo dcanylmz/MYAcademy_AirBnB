@@ -1,0 +1,62 @@
+@using MYAcademy_AirBnB.Dtos.AccountDtos
+@model LoginDto
+@{
+    Layout = null;
+    ViewData["Title"] = L["Yönetici girişi"];
+}
+<!DOCTYPE html>
+<html lang="@LocalizationExtensions.CurrentLanguage">
+@await Component.InvokeAsync("_AdminLayoutStyleComponentPartial")
+<body class="login-page">
+    <style>
+        .login-page { min-height: 100vh; display: grid; place-items: center; background: linear-gradient(160deg, #243241 0%, #2F4254 55%, #3c5267 100%); padding: 24px; }
+        .login-card { width: min(420px, 100%); background: #fff; border-radius: 18px; padding: 32px; box-shadow: 0 30px 60px -25px rgba(0,0,0,.5); }
+        .login-brand { display: flex; align-items: center; gap: 10px; font-family: Manrope, sans-serif; font-weight: 800; font-size: 20px; color: #243241; margin-bottom: 22px; }
+        .login-brand span { width: 34px; height: 34px; border-radius: 10px; background: #243241; color: #C68A2D; display: grid; place-items: center; }
+        .login-card h1 { font-size: 22px; margin: 0 0 6px; }
+        .login-card p.sub { color: #6B7280; margin: 0 0 22px; font-size: 14px; }
+        .login-card .af-field { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+        .login-card label { font-size: 13px; font-weight: 600; }
+        .login-card .input { width: 100%; height: 44px; }
+        .login-card .btn { width: 100%; height: 44px; justify-content: center; margin-top: 6px; }
+        .login-err { color: #B33A36; font-size: 12.5px; }
+        .login-summary { background: #FCECEB; color: #B33A36; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin-bottom: 14px; }
+        .login-summary ul { margin: 0; padding-left: 18px; }
+        .login-summary:empty, .login-summary.validation-summary-valid { display: none; }
+        .login-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; font-size: 13px; }
+        .login-foot a { color: #6B7280; text-decoration: none; }
+    </style>
+    <main class="login-card">
+        <div class="login-brand">
+            <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5" /></svg></span>
+            @L["Stayora Admin"]
+        </div>
+        <h1>@L["Yönetici girişi"]</h1>
+        <p class="sub">@L["Panele erişmek için giriş yapın."]</p>
+
+        <form asp-action="Login" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="login-summary"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="af-field">
+                <label asp-for="UserName">@L["Kullanıcı adı"]</label>
+                <input asp-for="UserName" class="input" autocomplete="username" autofocus />
+                <span asp-validation-for="UserName" class="login-err"></span>
+            </div>
+            <div class="af-field">
+                <label asp-for="Password">@L["Şifre"]</label>
+                <input asp-for="Password" class="input" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="login-err"></span>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;margin-bottom:6px">
+                <input asp-for="RememberMe" type="checkbox" /> @L["Beni hatırla"]
+            </label>
+            <button type="submit" class="btn btn-accent">@L["Giriş yap"]</button>
+        </form>
+
+        <div class="login-foot">
+            <a asp-controller="Home" asp-action="Index">← @L["Siteye dön"]</a>
+            <partial name="_LanguageSwitcher" />
+        </div>
+    </main>
+</body>
+</html>

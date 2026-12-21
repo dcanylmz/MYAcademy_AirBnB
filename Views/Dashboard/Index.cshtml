@@ -1,0 +1,268 @@
+@using MYAcademy_AirBnB.Dtos.DashboardDtos
+@model DashboardDto
+@{
+    ViewData["Title"] = L["Dashboard"];
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+    var aiConfigured = ViewBag.AiConfigured is bool b && b;
+    var monthTrend = Model.LastMonthRevenue == 0 ? (decimal?)null
+        : Math.Round((Model.ThisMonthRevenue - Model.LastMonthRevenue) * 100m / Model.LastMonthRevenue, 1);
+    var r = Model.Reviews;
+    var maxDist = Math.Max(1, r.Distribution.Max());
+}
+
+<section class="page-head">
+    <div>
+        <h1>@L["Dashboard"]</h1>
+        <p>@L["Gelir, doluluk, rezervasyon ve misafir memnuniyetinin anlık özeti."]</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-controller="Reservation" asp-action="Export">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" /></svg>
+            @L["Excel raporu"]
+        </a>
+        <a class="btn btn-accent" asp-controller="Reservation" asp-action="CreateReservation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            @L["Yeni Rezervasyon"]
+        </a>
+    </div>
+</section>
+
+@* ---------------- 12 dinamik istatistik ---------------- *@
+<section class="stats stats-4" aria-label="@L["Gelir ve doluluk"]">
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M16.5 7.5c0-1.9-2-3-4.5-3s-4.5 1.2-4.5 3.2c0 4.6 9.2 2.4 9.2 7.2 0 2-2.1 3.3-4.7 3.3S7.3 16 7.3 14" /></svg></span><span class="stat-label">@L["Toplam gelir"]</span></div>
+        <div class="stat-value">@Model.TotalRevenue.ToTry()</div>
+        <div class="stat-note">@L["Onaylı ve tamamlanan rezervasyonlar"]</div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-total"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg></span><span class="stat-label">@L["Bu ayın geliri"]</span></div>
+        <div class="stat-value">@Model.ThisMonthRevenue.ToTry()</div>
+        <div class="stat-note">
+            @L["Geçen ay"]: <b>@Model.LastMonthRevenue.ToTry()</b>
+            @if (monthTrend.HasValue)
+            {
+                <span class="stat-trend @(monthTrend >= 0 ? "up" : "down")">@(monthTrend >= 0 ? "▲" : "▼") %@Math.Abs(monthTrend.Value)</span>
+            }
+        </div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5" /></svg></span><span class="stat-label">@L["Doluluk (son 30 gün)"]</span></div>
+        <div class="stat-value">%@Model.OccupancyLast30Days</div>
+        <div class="stat-note">@L["Gelecek 30 gün"]: <b>%@Model.OccupancyNext30Days</b> · @L["iptaller hariç"]</div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 1.5" /></svg></span><span class="stat-label">@L["Onay bekleyen"]</span></div>
+        <div class="stat-value">@Model.PendingReservations</div>
+        <div class="stat-note"><a asp-controller="Reservation" asp-action="ReservationList" asp-route-Status="Pending">@L["Rezervasyonları incele"] →</a></div>
+    </div>
+</section>
+
+<section class="stats stats-4" aria-label="@L["Rezervasyon ve müşteri"]">
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-total"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg></span><span class="stat-label">@L["Toplam rezervasyon"]</span></div>
+        <div class="stat-value">@Model.TotalReservations</div>
+        <div class="stat-note">@L["İptal oranı"]: <b>%@Model.CancellationRate</b></div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10l8-6 8 6v10M9.5 20v-6h5v6" /></svg></span><span class="stat-label">@L["Şu an konaklayan"]</span></div>
+        <div class="stat-value">@Model.ActiveReservations</div>
+        <div class="stat-note">@L["7 gün içinde giriş"]: <b>@Model.UpcomingCheckIns7Days</b></div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.3" /><path d="M3 19.5c.9-3.1 3.2-4.8 6-4.8s5.1 1.7 6 4.8M16 4.9a3.2 3.2 0 010 6.2" /></svg></span><span class="stat-label">@L["Müşteriler"]</span></div>
+        <div class="stat-value">@Model.TotalCustomers</div>
+        <div class="stat-note">@L["VIP:"] <b>@Model.VipCustomers</b> · @L["Son 30 gün yeni"]: <b>@Model.NewCustomersLast30Days</b></div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z" /></svg></span><span class="stat-label">@L["Ortalama puan"]</span></div>
+        <div class="stat-value">@r.AverageRating.ToString("0.0") <small>/ 5</small></div>
+        <div class="stat-note">@L["Olumlu oran"]: <b>%@r.PositiveRatio</b></div>
+    </div>
+</section>
+
+<section class="stats stats-4" aria-label="@L["Konaklama"]">
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" /></svg></span><span class="stat-label">@L["Yayındaki konaklama"]</span></div>
+        <div class="stat-value">@Model.PublishedHouses <small>/ @Model.TotalHouses</small></div>
+        <div class="stat-note">@L["Ortalama gecelik fiyat"]: <b>@Model.AverageNightlyPrice.ToTry()</b></div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-total"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" /></svg></span><span class="stat-label">@L["Ortalama konaklama"]</span></div>
+        <div class="stat-value">@Model.AverageStayNights.ToString("0.0") <small>@L["gece"]</small></div>
+        <div class="stat-note">@L["iptaller hariç"]</div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8M15 8h5v5" /></svg></span><span class="stat-label">@L["Beklenen gelir"]</span></div>
+        <div class="stat-value">@Model.ExpectedRevenue.ToTry()</div>
+        <div class="stat-note">@L["Gelecekteki onaylı ve bekleyen rezervasyonlar"]</div>
+    </div>
+    <div class="stat">
+        <div class="stat-top"><span class="stat-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15v10h-9l-4 3.5v-3.5h-2z" /></svg></span><span class="stat-label">@L["Son 30 gün yorum"]</span></div>
+        <div class="stat-value">@r.Last30DaysCount</div>
+        <div class="stat-note">@L["Ortalama"]: <b>@r.Last30DaysAverage.ToString("0.0")</b> · @L["Onay bekleyen"]: <b>@r.PendingCount</b></div>
+    </div>
+</section>
+
+@* ---------------- Grafikler ---------------- *@
+<div class="grid-2">
+    <section class="card">
+        <div class="card-head"><h2>@L["Aylık gelir (son 12 ay)"]</h2><span class="meta">@L["Onaylı + tamamlanan"]</span></div>
+        <div class="chart-box"><canvas id="revenueChart" aria-label="@L["Aylık gelir grafiği"]" role="img"></canvas></div>
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>@L["Rezervasyon durumları"]</h2><span class="meta">@Model.TotalReservations @L["kayıt"]</span></div>
+        <div class="chart-box"><canvas id="statusChart" aria-label="@L["Rezervasyon durum grafiği"]" role="img"></canvas></div>
+    </section>
+</div>
+
+<div class="grid-2 mt-24">
+    <section class="card">
+        <div class="card-head"><h2>@L["Bölgelere göre gelir"]</h2><span class="meta"><a asp-controller="District" asp-action="DistrictList">@L["Bölge istatistikleri"] →</a></span></div>
+        <div class="chart-box"><canvas id="districtChart" aria-label="@L["Bölge gelir grafiği"]" role="img"></canvas></div>
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>@L["Puan dağılımı"]</h2><span class="meta"><a asp-controller="Review" asp-action="ReviewList">@L["Yorumlar"] →</a></span></div>
+        <div class="dist">
+            @for (int i = 5; i >= 1; i--)
+            {
+                var count = r.Distribution[i - 1];
+                <div class="dist-row">
+                    <span>@i ★</span>
+                    <div class="dist-bar"><span style="width:@((count * 100 / maxDist).ToString())%"></span></div>
+                    <span class="muted">@count</span>
+                </div>
+            }
+        </div>
+        <div class="table-foot"><span>@L["Olumlu oran"]: <b>%@r.PositiveRatio</b></span><span>@L["Son 30 gün"]: <b>%@r.Last30DaysPositiveRatio</b></span></div>
+    </section>
+</div>
+
+@* ---------------- AI yönetim raporu ---------------- *@
+<section class="card ai-panel mt-24" id="aiReport">
+    <div class="card-head">
+        <h2>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6D5BD0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z" /></svg>
+            @L["AI yönetim raporu"] <span class="ai-badge">@L["Gemini"]</span>
+        </h2>
+        <button type="button" class="btn btn-ai btn-sm" id="aiReportBtn" @(aiConfigured ? "" : "disabled")>@L["Rapor oluştur"]</button>
+    </div>
+    @if (!aiConfigured)
+    {
+        <div class="ai-empty">@L["AI özelliği yapılandırılmamış. Gemini API anahtarını user-secrets ile ekleyin."]</div>
+    }
+    else
+    {
+        <div class="ai-empty" id="aiReportHint">@L["Rezervasyon, doluluk ve yorum istatistiklerinden performans özeti hazırlar. AI'a sadece toplu sayılar gönderilir; kişisel veri gönderilmez."]</div>
+    }
+    <div class="ai-output" id="aiReportText"></div>
+</section>
+
+@* ---------------- Listeler ---------------- *@
+<div class="grid-2-even mt-24">
+    <section class="card">
+        <div class="card-head"><h2>@L["Yaklaşan 7 gün"]</h2><span class="meta"><a asp-controller="Reservation" asp-action="Calendar">@L["Takvim"] →</a></span></div>
+        @if (!Model.Upcoming.Any())
+        {
+            <div class="ai-empty">@L["Önümüzdeki 7 günde giriş veya çıkış yok."]</div>
+        }
+        else
+        {
+            <ul class="up-list">
+                @foreach (var u in Model.Upcoming.Take(8))
+                {
+                    var isIn = u.CheckInDate >= DateTime.Today;
+                    var day = isIn ? u.CheckInDate : u.CheckOutDate;
+                    <li>
+                        <div class="up-date"><b>@day.ToString("dd")</b><small>@day.ToString("MMM")</small></div>
+                        <div class="up-body">
+                            <b><a asp-controller="Reservation" asp-action="ReservationDetail" asp-route-id="@u.ReservationId">@u.HouseTitle</a></b>
+                            <small>@u.CustomerName · @u.NightCount @L["gece"] · @u.GuestCount @L["kişi"]</small>
+                        </div>
+                        <span class="io-tag @(isIn ? "io-in" : "io-out")">@(isIn ? L["Giriş"] : L["Çıkış"])</span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+    <section class="card">
+        <div class="card-head"><h2>@L["En çok kazandıran konaklamalar"]</h2><span class="meta"><a asp-controller="House" asp-action="HouseList">@L["Tümü"] →</a></span></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>@L["Konaklama"]</th><th class="num">@L["Rezervasyon"]</th><th class="num">@L["Puan"]</th><th class="num">@L["Gelir"]</th></tr></thead>
+                <tbody>
+                    @foreach (var h in Model.TopHouses)
+                    {
+                        <tr>
+                            <td><b>@h.Title</b><br /><small class="muted">@h.DistrictName</small></td>
+                            <td class="num">@h.ReservationCount</td>
+                            <td class="num">@(h.AverageRating > 0 ? h.AverageRating.ToString("0.0") : "—")</td>
+                            <td class="num"><b>@h.Revenue.ToTry()</b></td>
+                        </tr>
+                    }
+                    @if (!Model.TopHouses.Any())
+                    {
+                        <tr><td colspan="4" class="muted">@L["Henüz gelir yok."]</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const data = @Json.Serialize(new
+            {
+                months = Model.MonthlyRevenue.Select(x => x.Label),
+                revenue = Model.MonthlyRevenue.Select(x => x.Value),
+                statusLabels = Model.StatusDistribution.Select(x => L[UiHelper.EnumText(Enum.Parse<ReservationStatus>(x.Key!))].Value),
+                statusValues = Model.StatusDistribution.Select(x => x.Value),
+                districts = Model.RevenueByDistrict.Select(x => x.Label),
+                districtValues = Model.RevenueByDistrict.Select(x => x.Value)
+            });
+            const money = v => new Intl.NumberFormat(document.documentElement.lang || "tr", { maximumFractionDigits: 0 }).format(v) + " ₺";
+            if (window.Chart) {
+                Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+                Chart.defaults.color = "#6B7280";
+                new Chart(document.getElementById("revenueChart"), {
+                    type: "bar",
+                    data: { labels: data.months, datasets: [{ data: data.revenue, backgroundColor: "#C68A2D", borderRadius: 6, maxBarThickness: 34 }] },
+                    options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => money(c.parsed.y) } } },
+                               scales: { y: { ticks: { callback: v => money(v) }, grid: { color: "#EEF0F3" } }, x: { grid: { display: false } } } }
+                });
+                new Chart(document.getElementById("statusChart"), {
+                    type: "doughnut",
+                    data: { labels: data.statusLabels, datasets: [{ data: data.statusValues, backgroundColor: ["#E2A93B", "#1F9D67", "#6B7A8C", "#D9534F"], borderWidth: 0 }] },
+                    options: { maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "bottom" } } }
+                });
+                new Chart(document.getElementById("districtChart"), {
+                    type: "bar",
+                    data: { labels: data.districts, datasets: [{ data: data.districtValues, backgroundColor: "#2F4254", borderRadius: 6, maxBarThickness: 22 }] },
+                    options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => money(c.parsed.x) } } },
+                               scales: { x: { ticks: { callback: v => money(v) }, grid: { color: "#EEF0F3" } }, y: { grid: { display: false } } } }
+                });
+            }
+
+            // AI yönetim raporu
+            const btn = document.getElementById("aiReportBtn");
+            if (btn) btn.addEventListener("click", async () => {
+                const out = document.getElementById("aiReportText");
+                stayoraBusy(btn, true);
+                try {
+                    const res = await fetch("@Url.Action("AiReport", "Dashboard")", {
+                        method: "POST",
+                        headers: { "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]').value }
+                    });
+                    const r = await res.json();
+                    if (r.success) {
+                        out.textContent = r.text;
+                        const hint = document.getElementById("aiReportHint"); if (hint) hint.remove();
+                    } else stayoraToast(r.error || STAYORA_I18N.aiError, "error");
+                } catch (e) { stayoraToast(STAYORA_I18N.aiError, "error"); }
+                finally { stayoraBusy(btn, false); }
+            });
+        })();
+    </script>
+}

@@ -1,9 +1,10 @@
-﻿using MongoDB.Bson;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using MYAcademy_AirBnB.Enums;
 
 namespace MYAcademy_AirBnB.Entities
 {
+    [BsonIgnoreExtraElements]
     public class Reservation
     {
         [BsonId]
@@ -14,7 +15,9 @@ namespace MYAcademy_AirBnB.Entities
         public DateTime CheckInDate { get; set; }
         public DateTime CheckOutDate { get; set; }
         public int GuestCount { get; set; }
+        [BsonRepresentation(BsonType.Decimal128)] // Sayısal saklanır: $sum, $avg ve fiyat filtreleri doğru çalışsın
         public decimal TotalPrice { get; set; }
+        [BsonRepresentation(BsonType.Decimal128)] // Sayısal saklanır: $sum, $avg ve fiyat filtreleri doğru çalışsın
         public decimal PricePerNight { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
 

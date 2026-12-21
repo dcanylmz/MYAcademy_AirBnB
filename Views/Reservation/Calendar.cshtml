@@ -1,0 +1,100 @@
+@using MYAcademy_AirBnB.Dtos.ReservationDtos
+@{
+    ViewData["Title"] = L["Takvim"];
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+    var month = (DateTime)ViewBag.Month;
+    var gridStart = (DateTime)ViewBag.GridStart;
+    var reservations = ViewBag.Reservations as List<ResultReservationDto> ?? new();
+    var upcoming = ViewBag.Upcoming as List<ResultReservationDto> ?? new();
+    var today = DateTime.Today;
+    var prev = month.AddMonths(-1);
+    var next = month.AddMonths(1);
+    var dayNames = Enumerable.Range(0, 7).Select(i => gridStart.AddDays(i).ToString("ddd"));
+}
+
+<section class="page-head">
+    <div>
+        <h1>@L["Rezervasyon Takvimi"]</h1>
+        <p>@L["Giriş ve çıkışlar, durumlar ve günlük doluluk. İptal edilen rezervasyonlar üstü çizili gösterilir ve doluluğa dahil edilmez."]</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-action="ReservationList">@L["Liste görünümü"]</a>
+        <a class="btn btn-accent" asp-action="CreateReservation">@L["Yeni Rezervasyon"]</a>
+    </div>
+</section>
+
+<div class="grid-2" style="grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)">
+    <section class="card">
+        <div class="cal-head">
+            <div class="flex items-center gap-8">
+                <a class="btn btn-ghost btn-sm" asp-action="Calendar" asp-route-year="@prev.Year" asp-route-month="@prev.Month" aria-label="@L["Önceki ay"]">‹</a>
+                <h2>@month.ToString("MMMM yyyy")</h2>
+                <a class="btn btn-ghost btn-sm" asp-action="Calendar" asp-route-year="@next.Year" asp-route-month="@next.Month" aria-label="@L["Sonraki ay"]">›</a>
+                <a class="btn btn-ghost btn-sm" asp-action="Calendar">@L["Bugün"]</a>
+            </div>
+            <div class="cal-legend">
+                @foreach (var s in Enum.GetValues<ReservationStatus>())
+                {
+                    <span class="st-@s">@L[UiHelper.EnumText(s)]</span>
+                }
+            </div>
+        </div>
+        <div class="cal-grid" role="grid">
+            @foreach (var d in dayNames)
+            {
+                <div class="cal-dow">@d</div>
+            }
+            @for (int i = 0; i < 42; i++)
+            {
+                var day = gridStart.AddDays(i);
+                var checkIns = reservations.Where(r => r.CheckInDate.Date == day).ToList();
+                var checkOuts = reservations.Where(r => r.CheckOutDate.Date == day).ToList();
+                // O gece konaklayan (iptaller hariç)
+                var staying = reservations.Count(r => r.Status != ReservationStatus.Canceled && r.CheckInDate.Date <= day && r.CheckOutDate.Date > day);
+                <div class="cal-day @(day.Month != month.Month ? "out" : "") @(day == today ? "today" : "")" role="gridcell">
+                    <div class="cal-num">
+                        <span>@day.Day</span>
+                        @if (staying > 0)
+                        {
+                            <span class="cal-occ" title="@L["O gece dolu konaklama sayısı"]">@staying @L["dolu"]</span>
+                        }
+                    </div>
+                    @foreach (var r in checkIns)
+                    {
+                        <a class="cal-ev st-@r.Status @(r.Status == ReservationStatus.Canceled ? "is-canceled" : "")" asp-action="ReservationDetail" asp-route-id="@r.ReservationId"
+                           title="@L["Giriş"]: @r.HouseTitle — @r.CustomerName (@L[UiHelper.EnumText(r.Status)])"><span class="io">→</span>@r.HouseTitle</a>
+                    }
+                    @foreach (var r in checkOuts)
+                    {
+                        <a class="cal-ev st-@r.Status @(r.Status == ReservationStatus.Canceled ? "is-canceled" : "")" asp-action="ReservationDetail" asp-route-id="@r.ReservationId"
+                           title="@L["Çıkış"]: @r.HouseTitle — @r.CustomerName"><span class="io">←</span>@r.HouseTitle</a>
+                    }
+                </div>
+            }
+        </div>
+        <div class="table-foot"><span>→ @L["Giriş"] · ← @L["Çıkış"]</span><span>@L["Bu ay"]: <b>@reservations.Count(r => r.CheckInDate.Month == month.Month && r.CheckInDate.Year == month.Year && r.Status != ReservationStatus.Canceled)</b> @L["giriş"]</span></div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2>@L["Yaklaşan 7 gün"]</h2><span class="meta">@upcoming.Count</span></div>
+        @if (!upcoming.Any())
+        {
+            <div class="ai-empty">@L["Önümüzdeki 7 günde giriş veya çıkış yok."]</div>
+        }
+        <ul class="up-list">
+            @foreach (var u in upcoming)
+            {
+                var isIn = u.CheckInDate >= today;
+                var day = isIn ? u.CheckInDate : u.CheckOutDate;
+                <li>
+                    <div class="up-date"><b>@day.ToString("dd")</b><small>@day.ToString("ddd")</small></div>
+                    <div class="up-body">
+                        <b><a asp-action="ReservationDetail" asp-route-id="@u.ReservationId">@u.HouseTitle</a></b>
+                        <small>@u.CustomerName · @u.GuestCount @L["kişi"] · <span class="badge @UiHelper.StatusBadge(u.Status)" style="height:20px">@L[UiHelper.EnumText(u.Status)]</span></small>
+                    </div>
+                    <span class="io-tag @(isIn ? "io-in" : "io-out")">@(isIn ? L["Giriş"] : L["Çıkış"])</span>
+                </li>
+            }
+        </ul>
+    </section>
+</div>

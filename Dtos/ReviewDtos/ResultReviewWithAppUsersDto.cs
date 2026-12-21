@@ -15,5 +15,9 @@ namespace MYAcademy_AirBnB.Dtos.ReviewDtos
         public ReviewStatus Status { get; set; } = ReviewStatus.Pending;
         public string FirstName { get; set; }
         public string LastName { get; set; }
+        public string? HouseImageUrl { get; set; }
+        public string? CustomerCountry { get; set; }
+
+        public string CustomerName => $"{FirstName} {LastName}".Trim();
     }
 }

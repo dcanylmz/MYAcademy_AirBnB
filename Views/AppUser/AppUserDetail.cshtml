@@ -1,0 +1,53 @@
+@using MYAcademy_AirBnB.Dtos.AppUserDtos
+@using MYAcademy_AirBnB.Dtos.ReservationDtos
+@model ResultAppUserDto
+@{
+    ViewData["Title"] = Model.FirstName + " " + Model.LastName;
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+    var reservations = ViewBag.Reservations as List<ResultReservationDto> ?? new();
+}
+
+<section class="page-head">
+    <div>
+        <h1>@Model.FirstName @Model.LastName <span class="pill @UiHelper.SegmentClass(Model.Segment)" style="vertical-align:middle">@L[UiHelper.EnumText(Model.Segment)]</span></h1>
+        <p>@Model.Email · @(string.IsNullOrWhiteSpace(Model.Country) ? "—" : Model.Country)</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-action="AppUserList">← @L["Müşteriler"]</a>
+        <a class="btn btn-ghost" asp-action="UpdateAppUser" asp-route-id="@Model.AppUserId">@L["Düzenle"]</a>
+        <a class="btn btn-accent" asp-controller="Reservation" asp-action="CreateReservation" asp-route-appUserId="@Model.AppUserId">@L["Rezervasyon oluştur"]</a>
+    </div>
+</section>
+
+<section class="stats stats-4">
+    <div class="stat"><div class="stat-top"><span class="stat-label">@L["Rezervasyon"]</span></div><div class="stat-value">@Model.ReservationCount</div><div class="stat-note">@L["iptaller hariç"]</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">@L["Toplam harcama"]</span></div><div class="stat-value">@Model.TotalSpent.ToTry()</div><div class="stat-note">@L["iptaller hariç"]</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">@L["Son konaklama"]</span></div><div class="stat-value">@(Model.LastStayDate?.ToString("dd.MM.yyyy") ?? "—")</div><div class="stat-note">@L["Çıkış tarihi"]</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">@L["Kayıt tarihi"]</span></div><div class="stat-value">@Model.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy")</div><div class="stat-note">@L["Telefon"]: <b>@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "—" : Model.PhoneNumber)</b></div></div>
+</section>
+
+<section class="card">
+    <div class="card-head"><h2>@L["Rezervasyon geçmişi"]</h2><span class="meta">@reservations.Count</span></div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>@L["No"]</th><th>@L["Konaklama"]</th><th>@L["Tarihler"]</th><th class="num">@L["Tutar"]</th><th>@L["Durum"]</th><th>@L["Ödeme"]</th></tr></thead>
+            <tbody>
+                @if (!reservations.Any())
+                {
+                    <tr><td colspan="6" class="muted">@L["Henüz rezervasyon yok."]</td></tr>
+                }
+                @foreach (var r in reservations)
+                {
+                    <tr>
+                        <td><a asp-controller="Reservation" asp-action="ReservationDetail" asp-route-id="@r.ReservationId"><b>@UiHelper.ShortId(r.ReservationId)</b></a></td>
+                        <td><b>@r.HouseTitle</b><br /><small class="muted">@r.DistrictName</small></td>
+                        <td class="nowrap">@r.CheckInDate.ToString("dd.MM.yyyy") – @r.CheckOutDate.ToString("dd.MM.yyyy")<br /><small class="muted">@r.NightCount @L["gece"]</small></td>
+                        <td class="num"><b>@r.TotalPrice.ToTry()</b></td>
+                        <td><span class="badge @UiHelper.StatusBadge(r.Status)">@L[UiHelper.EnumText(r.Status)]</span></td>
+                        <td><span class="pay @UiHelper.PaymentClass(r.PaymentStatus)">@L[UiHelper.EnumText(r.PaymentStatus)]</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

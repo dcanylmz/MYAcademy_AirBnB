@@ -1,11 +1,15 @@
-﻿namespace MYAcademy_AirBnB.Dtos.CategoryDtos
+using System.ComponentModel.DataAnnotations;
+
+namespace MYAcademy_AirBnB.Dtos.CategoryDtos
 {
     public class ResultCategoryDto
     {
-        public string CategoryId { get; set; }
-        public string CategoryName { get; set; }
-        public string Description { get; set; }
-        public string Icon { get; set; }
-        public bool IsActive { get; set; }
+        public string CategoryId { get; set; } = string.Empty;
+        public string CategoryName { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string Icon { get; set; } = string.Empty;
+        public Dictionary<string, string> NameTranslations { get; set; } = new();
+        public Dictionary<string, string> DescriptionTranslations { get; set; } = new();
+        public bool IsActive { get; set; } = true;
     }
 }

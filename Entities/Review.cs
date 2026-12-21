@@ -1,9 +1,10 @@
-﻿using MongoDB.Bson;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using MYAcademy_AirBnB.Enums;
 
 namespace MYAcademy_AirBnB.Entities
 {
+    [BsonIgnoreExtraElements]
     public class Review
     {
         [BsonId]

@@ -1,7 +1,7 @@
-﻿@using MYAcademy_AirBnB.Dtos.ReviewDtos
+@using MYAcademy_AirBnB.Dtos.ReviewDtos
 @model GetByIdReviewDto
 @{
-    ViewData["Title"] = "Değerlendirmeyi Düzenle";
+    ViewData["Title"] = L["Değerlendirmeyi Düzenle"];
     Layout = "~/Views/AdminLayout/Index.cshtml";
 
     // Form, veritabanından gelen mevcut değerlerle dolar.
@@ -306,13 +306,13 @@
 <!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
 <section class="page-head">
     <div>
-        <h1>Değerlendirmeyi Düzenle</h1>
-        <p>Yorumun içeriğini, puanını ve onay durumunu güncelleyin.</p>
+        <h1>@L["Değerlendirmeyi Düzenle"]</h1>
+        <p>@L["Yorumun içeriğini, puanını ve onay durumunu güncelleyin."]</p>
     </div>
     <div class="page-actions">
         <a class="btn btn-ghost" asp-action="ReviewList">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
-            Listeye Dön
+            @L["Listeye Dön"]
         </a>
     </div>
 </section>
@@ -320,8 +320,8 @@
 <!-- ▼▼▼ Form ▼▼▼ -->
 <section class="card" aria-labelledby="reviewFormTitle">
     <div class="card-head" style="padding-bottom:16px;border-bottom:1px solid var(--line)">
-        <h2 id="reviewFormTitle">Değerlendirme Bilgileri</h2>
-        <span class="meta"><span class="rc-req">*</span> zorunlu alanlar</span>
+        <h2 id="reviewFormTitle">@L["Değerlendirme Bilgileri"]</h2>
+        <span class="meta"><span class="rc-req">*</span> @L["zorunlu alanlar"]</span>
     </div>
 
     <form asp-action="UpdateReview" method="post">
@@ -335,22 +335,21 @@
 
                 <!-- Konaklama Id -->
                 <div class="rc-field">
-                    <label asp-for="HouseId">Konaklama Id</label>
-                    <!-- readonly: değiştirilemez ama form ile GÖNDERİLİR. (disabled olsaydı gönderilmezdi!) -->
-                    <input asp-for="HouseId" class="rc-input is-id" readonly />
+                    <label asp-for="HouseId">@L["Konaklama"] <span class="rc-req">*</span></label>
+                    <select asp-for="HouseId" asp-items="@(ViewBag.Houses as List<SelectListItem>)" class="rc-select" required><option value="">@L["Konaklama seçin"]</option></select>
                     <span asp-validation-for="HouseId"></span>
                 </div>
 
                 <!-- Kullanıcı Id -->
                 <div class="rc-field">
-                    <label asp-for="AppUserId">Kullanıcı Id</label>
-                    <input asp-for="AppUserId" class="rc-input is-id" readonly />
+                    <label asp-for="AppUserId">@L["Müşteri"] <span class="rc-req">*</span></label>
+                    <select asp-for="AppUserId" asp-items="@(ViewBag.Users as List<SelectListItem>)" class="rc-select" required><option value="">@L["Müşteri seçin"]</option></select>
                     <span asp-validation-for="AppUserId"></span>
                 </div>
 
                 <!-- Tarih -->
                 <div class="rc-field">
-                    <label asp-for="CreatedDate">Değerlendirme tarihi</label>
+                    <label asp-for="CreatedDate">@L["Değerlendirme tarihi"]</label>
                     <input asp-for="CreatedDate" type="datetime-local" class="rc-input"
                            value="@createdDate.ToString("yyyy-MM-ddTHH:mm")" />
                     <span asp-validation-for="CreatedDate"></span>
@@ -358,7 +357,7 @@
 
                 <!-- Puan -->
                 <div class="rc-field">
-                    <span class="rc-label" id="ratingLabel">Puan <span class="rc-req">*</span></span>
+                    <span class="rc-label" id="ratingLabel">@L["Puan"] <span class="rc-req">*</span></span>
                     <div class="rc-stars-wrap">
                         <div class="rc-stars" role="radiogroup" aria-labelledby="ratingLabel">
                             @for (var i = 5; i >= 1; i--)
@@ -377,22 +376,22 @@
 
                 <!-- Durum -->
                 <div class="rc-field">
-                    <label asp-for="Status">Onay durumu</label>
+                    <label asp-for="Status">@L["Onay durumu"]</label>
                     <select asp-for="Status" asp-items="Html.GetEnumSelectList<ReviewStatus>()" class="rc-select"></select>
                     <span asp-validation-for="Status"></span>
                 </div>
 
                 <!-- Yayında mı? -->
                 <div class="rc-field">
-                    <span class="rc-label">Görünürlük</span>
+                    <span class="rc-label">@L["Görünürlük"]</span>
                     <div class="rc-switch-row">
                         <div>
                             <b id="activeText">@(isActive ? "Yayında" : "Gizli")</b>
-                            <small>Açıksa yorum sitede görünür.</small>
+                            <small>@L["Açıksa yorum sitede görünür."]</small>
                         </div>
                         <label class="rc-switch">
                             <!-- value="true" + gizli "false" alanı: işaret kaldırılınca da false gönderilir -->
-                            <input type="checkbox" id="IsActive" name="IsActive" value="true" @(isActive ? "checked" : "") aria-label="Yayında" />
+                            <input type="checkbox" id="IsActive" name="IsActive" value="true" @(isActive ? "checked" : "") aria-label="@L["Yayında"]" />
                             <span></span>
                         </label>
                         <input type="hidden" name="IsActive" value="false" />
@@ -401,7 +400,7 @@
 
                 <!-- Yorum -->
                 <div class="rc-field full">
-                    <label asp-for="Comment">Yorum <span class="rc-req">*</span></label>
+                    <label asp-for="Comment">@L["Yorum"] <span class="rc-req">*</span></label>
                     <textarea asp-for="Comment" class="rc-textarea" maxlength="1000" required
                               placeholder="Misafirin konaklama deneyimini yazın…"></textarea>
                     <div class="rc-hint">
@@ -414,10 +413,10 @@
         </div>
 
         <div class="rc-foot">
-            <a class="btn btn-ghost" asp-action="ReviewList">Vazgeç</a>
+            <a class="btn btn-ghost" asp-action="ReviewList">@L["Vazgeç"]</a>
             <button type="submit" class="btn btn-accent">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                Değişiklikleri Kaydet
+                @L["Değişiklikleri Kaydet"]
             </button>
         </div>
     </form>

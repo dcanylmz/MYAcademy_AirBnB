@@ -1,0 +1,39 @@
+@* Rezervasyon formlarında tarih bazlı ücret ve müsaitlik önizlemesi *@
+@model string?
+<script>
+    (function () {
+        const form = document.getElementById("reservationForm");
+        if (!form) return;
+        const excludeId = @Json.Serialize(Model ?? "");
+        const f = n => form.querySelector('[name="' + n + '"]');
+        const box = document.getElementById("quoteBox");
+        const T = @Json.Serialize(new
+        {
+            nights = L["gece"].Value,
+            total = L["Toplam"].Value,
+            available = L["Tarihler müsait."].Value,
+            pick = L["Ücreti görmek için konaklama ve tarihleri seçin."].Value
+        });
+        const money = v => new Intl.NumberFormat(document.documentElement.lang || "tr", { maximumFractionDigits: 0 }).format(v) + " ₺";
+        let timer;
+        async function update() {
+            const house = f("HouseId").value, ci = f("CheckInDate").value, co = f("CheckOutDate").value, g = f("GuestCount").value || 1;
+            if (!house || !ci || !co) { box.innerHTML = '<span class="muted">' + T.pick + '</span>'; return; }
+            const url = "@Url.Action("Quote", "Reservation")?houseId=" + encodeURIComponent(house) + "&checkIn=" + ci + "&checkOut=" + co + "&guests=" + g + "&excludeId=" + encodeURIComponent(excludeId);
+            try {
+                const q = await (await fetch(url)).json();
+                let html = "";
+                if (q.nights > 0) {
+                    html += '<div class="row"><span>' + money(q.pricePerNight) + " × " + q.nights + " " + T.nights + '</span><span>' + money(q.totalPrice) + '</span></div>';
+                    html += '<div class="row total"><span>' + T.total + '</span><span>' + money(q.totalPrice) + '</span></div>';
+                }
+                // Düzenleme ekranında rezervasyonun kendisi çakışma sayılmaz (excludeId sunucuya gönderilir)
+                (q.errors || []).forEach(e => html += '<div class="err">• ' + e + '</div>');
+                if (q.nights > 0 && q.isAvailable) html += '<div class="ok">✓ ' + T.available + '</div>';
+                box.innerHTML = html || '<span class="muted">' + T.pick + '</span>';
+            } catch (e) { box.innerHTML = ""; }
+        }
+        form.addEventListener("change", () => { clearTimeout(timer); timer = setTimeout(update, 200); });
+        update();
+    })();
+</script>

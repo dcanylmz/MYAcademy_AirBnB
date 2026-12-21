@@ -1,0 +1,76 @@
+@using MYAcademy_AirBnB.Dtos.AccountDtos
+@using System.Security.Claims
+@model ChangePasswordDto
+@{
+    ViewData["Title"] = L["Ayarlar"];
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+    var aiConfigured = ViewBag.AiConfigured is bool b && b;
+    var fullName = User.FindFirstValue("FullName") ?? User.Identity?.Name;
+}
+
+<section class="page-head">
+    <div>
+        <h1>@L["Ayarlar"]</h1>
+        <p>@L["Hesap güvenliği, entegrasyon durumu ve örnek veri."]</p>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <div class="card-head"><h2>@L["Şifre değiştir"]</h2><span class="meta">@fullName (@User.Identity?.Name)</span></div>
+        <form asp-action="ChangePassword" method="post" class="af card-pad" novalidate>
+            <div asp-validation-summary="ModelOnly" class="af-summary"></div>
+            <div class="af-field">
+                <label asp-for="CurrentPassword">@L["Mevcut şifre"]</label>
+                <input asp-for="CurrentPassword" class="input" autocomplete="current-password" />
+                <span asp-validation-for="CurrentPassword" class="af-err"></span>
+            </div>
+            <div class="af-field">
+                <label asp-for="NewPassword">@L["Yeni şifre"]</label>
+                <input asp-for="NewPassword" class="input" autocomplete="new-password" />
+                <span class="form-hint">@L["En az 8 karakter."]</span>
+                <span asp-validation-for="NewPassword" class="af-err"></span>
+            </div>
+            <div class="af-field">
+                <label asp-for="ConfirmPassword">@L["Yeni şifre (tekrar)"]</label>
+                <input asp-for="ConfirmPassword" class="input" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="af-err"></span>
+            </div>
+            <div class="af-actions">
+                <button type="submit" class="btn btn-accent">@L["Şifreyi güncelle"]</button>
+            </div>
+        </form>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+        <section class="card">
+            <div class="card-head"><h2>@L["Entegrasyonlar"]</h2></div>
+            <div class="card-pad" style="display:flex;flex-direction:column;gap:12px">
+                <div class="flex justify-between items-center">
+                    <div><b>Google Gemini (AI)</b><br /><small class="muted">@L["Asistan, yorum analizi, içerik üretimi, yönetim raporu, çeviri"]</small></div>
+                    <span class="badge @(aiConfigured ? "b-ok" : "b-warn")">@(aiConfigured ? L["Bağlı"] : L["Yapılandırılmamış"])</span>
+                </div>
+                @if (!aiConfigured)
+                {
+                    <pre style="background:#F4F6F8;border-radius:10px;padding:10px 12px;font-size:12.5px;overflow:auto;margin:0">dotnet user-secrets set "AiSettings:ApiKey" "&lt;GEMINI_API_KEY&gt;"</pre>
+                    <small class="muted">@L["API anahtarı kod deposuna yazılmaz; user-secrets veya ortam değişkeni ile verilir. AI kapalıyken diğer tüm modüller çalışmaya devam eder."]</small>
+                }
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>@L["Örnek veri"]</h2></div>
+            <form asp-action="ResetDemoData" method="post" class="card-pad af"
+                  data-confirm-message="@L["Tüm kategori, bölge, konaklama, müşteri, rezervasyon ve yorum kayıtları silinip örnek veri yeniden yüklenecek. Emin misiniz?"]">
+                <p class="muted" style="margin:0 0 12px">@L["İstanbul örnek verisini (192 kayıt) yeniden yükler. Yönetici hesabı korunur, diğer tüm kayıtlar silinir."]</p>
+                <div class="af-field">
+                    <label for="confirm">@L["Onaylamak için EVET yazın"]</label>
+                    <input id="confirm" name="confirm" class="input" autocomplete="off" placeholder="@L["EVET"]" />
+                </div>
+                <div class="af-actions">
+                    <button type="submit" class="btn btn-ghost text-danger">@L["Örnek veriyi yeniden yükle"]</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>

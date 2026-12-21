@@ -1,12 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MYAcademy_AirBnB.Controllers
 {
+    // Eski şablon sayfası: artık Dashboard'a yönlendirir
     public class AdminLayoutController : Controller
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
+        public IActionResult Index() => RedirectToAction("Index", "Dashboard");
     }
 }

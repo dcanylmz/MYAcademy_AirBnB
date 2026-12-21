@@ -1,0 +1,202 @@
+@using MYAcademy_AirBnB.Dtos.StayDtos
+@model StaySearchResultDto
+@{
+    ViewData["Title"] = L["Konaklamalar"];
+    var f = Model.Filter;
+    var today = DateTime.Today;
+    string D(DateTime? d) => d?.ToString("yyyy-MM-dd") ?? "";
+    string Inv(decimal? v) => v?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "";
+
+    // Detay sayfasına tarih ve kişi bilgisini taşı (fiyat hesabı hazır gelsin)
+    var detailQuery = f.HasDates ? $"?checkIn={D(f.CheckIn)}&checkOut={D(f.CheckOut)}&guests={f.Guests ?? 2}" : (f.Guests.HasValue ? $"?guests={f.Guests}" : "");
+    ViewData["Nights"] = f.Nights;
+    ViewData["DetailQuery"] = detailQuery;
+
+    // Sayfalama ve filtre çipleri için mevcut sorgudan URL üretir
+    string UrlWith(Action<Dictionary<string, string>> change, IEnumerable<string>? amenityIds = null)
+    {
+        var dict = Context.Request.Query
+            .Where(q => q.Key != "AmenityIds")
+            .ToDictionary(q => q.Key, q => q.Value.ToString(), StringComparer.OrdinalIgnoreCase);
+        dict.Remove("Page");
+        change(dict);
+        var parts = dict.Where(x => !string.IsNullOrEmpty(x.Value)).Select(x => $"{Uri.EscapeDataString(x.Key)}={Uri.EscapeDataString(x.Value)}").ToList();
+        parts.AddRange((amenityIds ?? f.AmenityIds).Select(a => $"AmenityIds={Uri.EscapeDataString(a)}"));
+        return Url.Action("Index")! + (parts.Any() ? "?" + string.Join("&", parts) : "");
+    }
+
+    var chips = new List<(string Text, string Url)>();
+    var district = Model.Districts.FirstOrDefault(x => x.DistrictId == f.DistrictId);
+    var category = Model.Categories.FirstOrDefault(x => x.CategoryId == f.CategoryId);
+    if (district != null) chips.Add((district.DistrictName, UrlWith(d => d.Remove("DistrictId"))));
+    if (category != null) chips.Add((category.CategoryName, UrlWith(d => d.Remove("CategoryId"))));
+    if (f.MinPrice.HasValue) chips.Add(($"{L["En az"]} {f.MinPrice.Value.ToTry()}", UrlWith(d => d.Remove("MinPrice"))));
+    if (f.MaxPrice.HasValue) chips.Add(($"{L["En fazla"]} {f.MaxPrice.Value.ToTry()}", UrlWith(d => d.Remove("MaxPrice"))));
+    if (f.Guests.HasValue) chips.Add(($"{f.Guests} {L["misafir"]}", UrlWith(d => d.Remove("Guests"))));
+    if (f.HasDates) chips.Add(($"{f.CheckIn:dd.MM} – {f.CheckOut:dd.MM}", UrlWith(d => { d.Remove("CheckIn"); d.Remove("CheckOut"); })));
+    if (f.MinRating.HasValue) chips.Add(($"{f.MinRating:0.#}+ ★", UrlWith(d => d.Remove("MinRating"))));
+    foreach (var a in Model.Amenities.Where(a => f.AmenityIds.Contains(a.AmenityId)))
+    {
+        chips.Add((a.AmenityName, UrlWith(_ => { }, f.AmenityIds.Where(x => x != a.AmenityId))));
+    }
+}
+
+<div class="container">
+    <div class="page-title">
+        <h1>@(district != null ? $"{district.DistrictName} · " : "")@L["İstanbul'da konaklamalar"]</h1>
+        <p>@(district?.Description ?? L["Semte, tarihe, bütçeye ve olanaklara göre filtreleyin."])</p>
+    </div>
+
+    <div class="listing">
+        <form class="filter-panel" method="get" asp-action="Index" id="filterForm">
+            <h3>@L["Filtreler"]</h3>
+            <div class="field">
+                <label for="fDistrict">@L["Semt"]</label>
+                <select class="select" id="fDistrict" name="DistrictId">
+                    <option value="">@L["Tüm semtler"]</option>
+                    @foreach (var d in Model.Districts)
+                    {
+                        <option value="@d.DistrictId" selected="@(d.DistrictId == f.DistrictId)">@d.DistrictName (@d.HouseCount)</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="fCategory">@L["Kategori"]</label>
+                <select class="select" id="fCategory" name="CategoryId">
+                    <option value="">@L["Tüm kategoriler"]</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.CategoryId" selected="@(c.CategoryId == f.CategoryId)">@c.CategoryName</option>
+                    }
+                </select>
+            </div>
+            <div class="fp-group fp-row">
+                <div class="field">
+                    <label for="fIn">@L["Giriş"]</label>
+                    <input class="input" type="date" id="fIn" name="CheckIn" value="@D(f.CheckIn)" min="@today.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="field">
+                    <label for="fOut">@L["Çıkış"]</label>
+                    <input class="input" type="date" id="fOut" name="CheckOut" value="@D(f.CheckOut)" min="@today.AddDays(1).ToString("yyyy-MM-dd")" />
+                </div>
+            </div>
+            <div class="field">
+                <label for="fGuests">@L["Misafir sayısı"]</label>
+                <input class="input" type="number" id="fGuests" name="Guests" min="1" max="20" value="@f.Guests" placeholder="@L["Farketmez"]" />
+            </div>
+            <div class="fp-group">
+                <span class="lbl" style="font-size:12.5px;font-weight:600">@L["Gecelik fiyat (₺)"]</span>
+                <div class="fp-row" style="margin-top:6px">
+                    <input class="input" type="number" name="MinPrice" min="0" step="100" value="@Inv(f.MinPrice)" placeholder="@L["En az"]" aria-label="@L["En az"]" />
+                    <input class="input" type="number" name="MaxPrice" min="0" step="100" value="@Inv(f.MaxPrice)" placeholder="@Math.Ceiling(Model.MaxPriceInCatalog).ToString("0")" aria-label="@L["En fazla"]" />
+                </div>
+            </div>
+            <div class="fp-group">
+                <span class="lbl" style="font-size:12.5px;font-weight:600">@L["Minimum puan"]</span>
+                <div class="rating-pick" style="margin-top:8px">
+                    <label><input type="radio" name="MinRating" value="" checked="@(!f.MinRating.HasValue)" /><span>@L["Tümü"]</span></label>
+                    @foreach (var r in new[] { 3.5, 4.0, 4.5 })
+                    {
+                        <label><input type="radio" name="MinRating" value="@r.ToString(System.Globalization.CultureInfo.InvariantCulture)" checked="@(f.MinRating == r)" /><span>@r.ToString("0.0")+ ★</span></label>
+                    }
+                </div>
+            </div>
+            <div class="fp-group">
+                <span class="lbl" style="font-size:12.5px;font-weight:600">@L["Olanaklar"]</span>
+                <div class="fp-amenities" style="margin-top:6px">
+                    @foreach (var a in Model.Amenities)
+                    {
+                        <label class="check"><input type="checkbox" name="AmenityIds" value="@a.AmenityId" checked="@f.AmenityIds.Contains(a.AmenityId)" />@a.AmenityName</label>
+                    }
+                </div>
+            </div>
+            <input type="hidden" name="Sort" value="@f.Sort" id="fSort" />
+            <button class="btn btn-dark btn-block" type="submit">@L["Sonuçları göster"]</button>
+            <a class="btn btn-line btn-block" asp-action="Index">@L["Filtreleri temizle"]</a>
+        </form>
+
+        <div>
+            <div class="list-toolbar">
+                <b>@Model.TotalCount @L["konaklama bulundu"]</b>
+                <label class="field" style="flex-direction:row;align-items:center;gap:8px">
+                    <span class="lbl" style="font-size:13px;color:var(--muted)">@L["Sırala"]</span>
+                    <select class="select" id="sortSelect" aria-label="@L["Sırala"]">
+                        @foreach (var (value, text) in new[] { ("recommended", L["Önerilen"].Value), ("price_asc", L["Fiyat (artan)"].Value), ("price_desc", L["Fiyat (azalan)"].Value), ("rating", L["En yüksek puan"].Value), ("newest", L["En yeni"].Value) })
+                        {
+                            <option value="@value" selected="@(f.Sort == value)">@text</option>
+                        }
+                    </select>
+                </label>
+            </div>
+
+            @if (chips.Any())
+            {
+                <div class="active-filters">
+                    @foreach (var c in chips)
+                    {
+                        <a class="chip" href="@c.Url" title="@L["Filtreyi kaldır"]">@c.Text <span aria-hidden="true">✕</span></a>
+                    }
+                </div>
+            }
+
+            @if (!Model.Items.Any())
+            {
+                <div class="empty-state">
+                    <h3>@L["Aradığınız kriterlere uygun konaklama bulunamadı."]</h3>
+                    <p class="muted">@L["Tarihleri değiştirmeyi ya da birkaç filtreyi kaldırmayı deneyin."]</p>
+                    <a class="btn btn-primary" style="margin-top:16px" asp-action="Index">@L["Filtreleri temizle"]</a>
+                </div>
+            }
+            else
+            {
+                <div class="house-grid">
+                    @foreach (var h in Model.Items)
+                    {
+                        <partial name="_HouseCard" model="h" view-data="ViewData" />
+                    }
+                </div>
+            }
+
+            @if (Model.PageCount > 1)
+            {
+                <nav class="pager" aria-label="@L["Sayfalar"]">
+                    @for (int p = 1; p <= Model.PageCount; p++)
+                    {
+                        var pageNo = p;
+                        if (pageNo == Model.Page)
+                        {
+                            <span class="is-current" aria-current="page">@pageNo</span>
+                        }
+                        else
+                        {
+                            <a href="@UrlWith(d => d["Page"] = pageNo.ToString())">@pageNo</a>
+                        }
+                    }
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("filterForm");
+            document.getElementById("sortSelect").addEventListener("change", e => {
+                document.getElementById("fSort").value = e.target.value;
+                form.submit();
+            });
+            // Boş alanları URL'e koyma (daha temiz adres)
+            form.addEventListener("submit", () => {
+                form.querySelectorAll("input,select").forEach(el => { if (!el.value && el.name) el.disabled = true; });
+            });
+            const i = document.getElementById("fIn"), o = document.getElementById("fOut");
+            i.addEventListener("change", () => {
+                if (!i.value) return;
+                const d = new Date(i.value); d.setDate(d.getDate() + 1);
+                const min = d.toISOString().slice(0, 10);
+                o.min = min; if (!o.value || o.value < min) o.value = min;
+            });
+        })();
+    </script>
+}

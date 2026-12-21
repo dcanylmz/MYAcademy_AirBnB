@@ -1,9 +1,9 @@
-﻿@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Html
 @using MYAcademy_AirBnB.Dtos.AmenityDtos
 @using MYAcademy_AirBnB.Helpers
 @model List<ResultAmenityDto>
 @{
-    ViewData["Title"] = "Olanak Listesi";
+    ViewData["Title"] = L["Olanak Listesi"];
     Layout = "~/Views/AdminLayout/Index.cshtml";
 
     // Model null gelirse sayfa patlamasın
@@ -192,13 +192,13 @@
 <!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
 <section class="page-head">
     <div>
-        <h1>Olanaklar</h1>
+        <h1>@L["Olanaklar"]</h1>
         <p>Konaklamalarda seçilebilen olanakları (Wi-Fi, otopark, havuz...) görüntüleyin ve yönetin.</p>
     </div>
     <div class="page-actions">
         <a class="btn btn-accent" asp-action="CreateAmenity">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-            Yeni Olanak
+            @L["Yeni Olanak"]
         </a>
     </div>
 </section>
@@ -206,8 +206,8 @@
 <!-- ▼▼▼ Olanak tablosu ▼▼▼ -->
 <section class="card" aria-labelledby="amenityTableTitle">
     <div class="card-head" style="padding-bottom:16px;border-bottom:1px solid var(--line)">
-        <h2 id="amenityTableTitle">Tüm Olanaklar <span class="count-chip">@amenities.Count</span></h2>
-        <span class="meta"><b>@activeCount</b> aktif</span>
+        <h2 id="amenityTableTitle">@L["Tüm Olanaklar"] <span class="count-chip">@amenities.Count</span></h2>
+        <span class="meta"><b>@activeCount</b> @L["aktif"]</span>
     </div>
 
     <div class="table-wrap">
@@ -215,9 +215,9 @@
             <thead>
                 <tr>
                     <th scope="col">#</th>
-                    <th scope="col">Olanak</th>
-                    <th scope="col">Durum</th>
-                    <th scope="col" class="t-right">İşlemler</th>
+                    <th scope="col">@L["Olanak"]</th>
+                    <th scope="col">@L["Durum"]</th>
+                    <th scope="col" class="t-right">@L["İşlemler"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -225,7 +225,7 @@
                 {
                     <tr>
                         <td class="cl-empty" colspan="4">
-                            Henüz olanak eklenmemiş. <a asp-action="CreateAmenity">İlk olanağı ekleyin</a>.
+                            @L["Henüz olanak eklenmemiş."] <a asp-action="CreateAmenity">@L["İlk olanağı ekleyin"]</a>.
                         </td>
                     </tr>
                 }
@@ -248,22 +248,22 @@
                             <td class="c-status" data-label="Durum">
                                 @if (item.IsActive)
                                 {
-                                    <span class="badge b-ok">Aktif</span>
+                                    <span class="badge b-ok">@L["Aktif"]</span>
                                 }
                                 else
                                 {
-                                    <span class="badge b-done">Pasif</span>
+                                    <span class="badge b-done">@L["Pasif"]</span>
                                 }
                             </td>
                             <td class="c-act">
                                 <div class="cl-actions">
                                     <a class="cl-btn" asp-action="UpdateAmenity" asp-route-id="@item.AmenityId">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
-                                        Düzenle
+                                        @L["Düzenle"]
                                     </a>
                                     <a class="cl-btn is-danger" asp-action="DeleteAmenity" asp-route-id="@item.AmenityId" data-confirm="@item.AmenityName">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" /></svg>
-                                        Sil
+                                        @L["Sil"]
                                     </a>
                                 </div>
                             </td>
@@ -274,7 +274,7 @@
         </table>
     </div>
 
-    <div class="cl-foot">Toplam <b>@amenities.Count</b> olanak</div>
+    <div class="cl-foot">@L["Toplam"] <b>@amenities.Count</b> @L["olanak"]</div>
 </section>
 
 <script>
