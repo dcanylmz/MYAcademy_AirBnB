@@ -18,12 +18,16 @@
   <data name="AI ile açıklama üret" xml:space="preserve"><value>Generate description with AI</value></data>
   <data name="AI ile çevir" xml:space="preserve"><value>Translate with AI</value></data>
   <data name="AI isteği başarısız oldu." xml:space="preserve"><value>The AI request failed.</value></data>
+  <data name="AI isteği reddedildi (HTTP {0}). API anahtarını ve model adını kontrol edin." xml:space="preserve"><value>The AI request was rejected (HTTP {0}). Check the API key and model name.</value></data>
   <data name="AI isteği reddedildi. API anahtarını ve model adını kontrol edin." xml:space="preserve"><value>The AI request was rejected. Check the API key and model name.</value></data>
   <data name="AI için ek not (isteğe bağlı): ör. yeni yenilendi, metroya 2 dk" xml:space="preserve"><value>Extra note for AI (optional): e.g. newly renovated, 2 min to the metro</value></data>
   <data name="AI kullanım kotası doldu. Biraz sonra tekrar deneyin." xml:space="preserve"><value>The AI usage quota is exhausted. Try again later.</value></data>
   <data name="AI modeli bulunamadı. appsettings.json içindeki model adını kontrol edin." xml:space="preserve"><value>AI model not found. Check the model name in appsettings.json.</value></data>
+  <data name="AI servisi hata döndürdü (HTTP {0}). Lütfen daha sonra tekrar deneyin." xml:space="preserve"><value>The AI service returned an error (HTTP {0}). Please try again later.</value></data>
   <data name="AI servisi zaman aşımına uğradı. Lütfen tekrar deneyin." xml:space="preserve"><value>The AI service timed out. Please try again.</value></data>
   <data name="AI servisi şu anda yanıt vermiyor. Lütfen daha sonra tekrar deneyin." xml:space="preserve"><value>The AI service is not responding. Please try again later.</value></data>
+  <data name="AI servisine bağlanılamadı. İnternet bağlantınızı kontrol edin." xml:space="preserve"><value>Could not connect to the AI service. Check your internet connection.</value></data>
+  <data name="AI yanıtı işlenemedi. Lütfen tekrar deneyin." xml:space="preserve"><value>The AI response could not be processed. Please try again.</value></data>
   <data name="AI yanıtı okunamadı." xml:space="preserve"><value>The AI response could not be read.</value></data>
   <data name="AI yönetim raporu" xml:space="preserve"><value>AI management report</value></data>
   <data name="AI çalışıyor…" xml:space="preserve"><value>AI is working…</value></data>

@@ -24,7 +24,7 @@
     <form id="analysisForm" class="filters" style="border-bottom:0">
         <div class="f-field" style="flex:1 1 320px">
             <label for="houseId">@L["Kapsam"]</label>
-            <select id="houseId" name="houseId" class="select">
+            <select id="houseId" name="houseId" class="select" style="width:100%;max-width:520px">
                 <option value="">@L["Tüm konaklamalar"] (@st.TotalCount @L["yorum"])</option>
                 @foreach (var h in houses)
                 {

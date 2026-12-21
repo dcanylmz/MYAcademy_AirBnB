@@ -18,12 +18,16 @@
   <data name="AI ile açıklama üret" xml:space="preserve"><value>Beschreibung mit KI erstellen</value></data>
   <data name="AI ile çevir" xml:space="preserve"><value>Mit KI übersetzen</value></data>
   <data name="AI isteği başarısız oldu." xml:space="preserve"><value>Die KI-Anfrage ist fehlgeschlagen.</value></data>
+  <data name="AI isteği reddedildi (HTTP {0}). API anahtarını ve model adını kontrol edin." xml:space="preserve"><value>Die KI-Anfrage wurde abgelehnt (HTTP {0}). Prüfen Sie API-Schlüssel und Modellnamen.</value></data>
   <data name="AI isteği reddedildi. API anahtarını ve model adını kontrol edin." xml:space="preserve"><value>Die KI-Anfrage wurde abgelehnt. Prüfen Sie API-Schlüssel und Modellnamen.</value></data>
   <data name="AI için ek not (isteğe bağlı): ör. yeni yenilendi, metroya 2 dk" xml:space="preserve"><value>Zusatzhinweis für die KI (optional): z. B. frisch renoviert, 2 Min. zur Metro</value></data>
   <data name="AI kullanım kotası doldu. Biraz sonra tekrar deneyin." xml:space="preserve"><value>Das KI-Kontingent ist aufgebraucht. Bitte später erneut versuchen.</value></data>
   <data name="AI modeli bulunamadı. appsettings.json içindeki model adını kontrol edin." xml:space="preserve"><value>KI-Modell nicht gefunden. Prüfen Sie den Modellnamen in appsettings.json.</value></data>
+  <data name="AI servisi hata döndürdü (HTTP {0}). Lütfen daha sonra tekrar deneyin." xml:space="preserve"><value>Der KI-Dienst hat einen Fehler gemeldet (HTTP {0}). Bitte später erneut versuchen.</value></data>
   <data name="AI servisi zaman aşımına uğradı. Lütfen tekrar deneyin." xml:space="preserve"><value>Zeitüberschreitung beim KI-Dienst. Bitte erneut versuchen.</value></data>
   <data name="AI servisi şu anda yanıt vermiyor. Lütfen daha sonra tekrar deneyin." xml:space="preserve"><value>Der KI-Dienst antwortet derzeit nicht. Bitte später erneut versuchen.</value></data>
+  <data name="AI servisine bağlanılamadı. İnternet bağlantınızı kontrol edin." xml:space="preserve"><value>Keine Verbindung zum KI-Dienst. Prüfen Sie Ihre Internetverbindung.</value></data>
+  <data name="AI yanıtı işlenemedi. Lütfen tekrar deneyin." xml:space="preserve"><value>Die KI-Antwort konnte nicht verarbeitet werden. Bitte erneut versuchen.</value></data>
   <data name="AI yanıtı okunamadı." xml:space="preserve"><value>Die KI-Antwort konnte nicht gelesen werden.</value></data>
   <data name="AI yönetim raporu" xml:space="preserve"><value>KI-Management-Bericht</value></data>
   <data name="AI çalışıyor…" xml:space="preserve"><value>KI arbeitet…</value></data>

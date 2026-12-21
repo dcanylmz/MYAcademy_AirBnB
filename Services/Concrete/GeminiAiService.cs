@@ -254,10 +254,10 @@ Fields (JSON):
                     _logger.LogWarning("Gemini hata döndürdü ({Status}): {Body}", (int)response.StatusCode, raw);
                     return AiResult<string>.Fail((int)response.StatusCode switch
                     {
-                        400 or 403 => _l["AI isteği reddedildi. API anahtarını ve model adını kontrol edin."],
+                        400 or 401 or 403 => _l["AI isteği reddedildi (HTTP {0}). API anahtarını ve model adını kontrol edin.", (int)response.StatusCode],
                         404 => _l["AI modeli bulunamadı. appsettings.json içindeki model adını kontrol edin."],
                         429 => _l["AI kullanım kotası doldu. Biraz sonra tekrar deneyin."],
-                        _ => _l["AI servisi şu anda yanıt vermiyor. Lütfen daha sonra tekrar deneyin."]
+                        _ => _l["AI servisi hata döndürdü (HTTP {0}). Lütfen daha sonra tekrar deneyin.", (int)response.StatusCode]
                     });
                 }
 
@@ -280,7 +280,9 @@ Fields (JSON):
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Gemini çağrısı başarısız oldu.");
-                return AiResult<string>.Fail(_l["AI servisi şu anda yanıt vermiyor. Lütfen daha sonra tekrar deneyin."]);
+                return AiResult<string>.Fail(ex is HttpRequestException
+                    ? _l["AI servisine bağlanılamadı. İnternet bağlantınızı kontrol edin."]
+                    : _l["AI yanıtı işlenemedi. Lütfen tekrar deneyin."]);
             }
         }
 

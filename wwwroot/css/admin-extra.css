@@ -240,3 +240,8 @@
 .af-summary ul { margin: 0; padding-left: 18px; }
 .af-summary.validation-summary-valid { display: none; }
 .af .af-field + .af-field { margin-top: 14px; }
+
+/* Bildirim ikonu: başarıda onay, hatada ünlem */
+#toast .t-err { display: none; }
+#toast.toast-error .t-ok { display: none; }
+#toast.toast-error .t-err { display: inline-block; }
