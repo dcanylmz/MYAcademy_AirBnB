@@ -1,6 +1,6 @@
-﻿@model MYAcademy_AirBnB.Dtos.CategoryDtos.CreateCategoryDto
+@model MYAcademy_AirBnB.Dtos.CategoryDtos.CreateCategoryDto
 @{
-    ViewData["Title"] = "Yeni Kategori";
+    ViewData["Title"] = L["Yeni Kategori"];
     Layout = "~/Views/AdminLayout/Index.cshtml";
 
     // İkon seçenekleri: Key → veritabanına kaydedilen değer (Icon alanı).
@@ -32,13 +32,13 @@
 <!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
 <section class="page-head">
     <div>
-        <h1>Yeni Kategori</h1>
-        <p>Konaklamaların gruplanacağı yeni bir kategori oluşturun. Önizleme sağ tarafta anlık güncellenir.</p>
+        <h1>@L["Yeni Kategori"]</h1>
+        <p>@L["Konaklamaların gruplanacağı yeni bir kategori oluşturun. Önizleme sağ tarafta anlık güncellenir."]</p>
     </div>
     <div class="page-actions">
         <a class="btn btn-ghost" asp-action="CategoryList">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
-            Kategori Listesi
+            @L["Kategori Listesi"]
         </a>
     </div>
 </section>
@@ -52,13 +52,13 @@
         <!-- Temel bilgiler -->
         <div class="cc-section">
             <div class="cc-section-head">
-                <h2>Temel bilgiler</h2>
-                <p>Kategori adı misafirlerin gördüğü kategori çubuğunda kullanılır.</p>
+                <h2>@L["Temel bilgiler"]</h2>
+                <p>@L["Kategori adı misafirlerin gördüğü kategori çubuğunda kullanılır."]</p>
             </div>
 
             <div class="cc-field">
-                <label asp-for="CategoryName">Kategori adı<span class="req">*</span></label>
-                <input asp-for="CategoryName" class="input" placeholder="Örn. Sahil Kenarı" maxlength="50" required autocomplete="off" />
+                <label asp-for="CategoryName">@L["Kategori adı"]<span class="req">*</span></label>
+                <input asp-for="CategoryName" class="input" placeholder="@L["Örn. Sahil Kenarı"]" maxlength="50" required autocomplete="off" />
                 <div class="cc-hint-row">
                     <span asp-validation-for="CategoryName"></span>
                     <span class="cc-counter" data-counter-for="CategoryName" data-max="50">0/50</span>
@@ -66,8 +66,8 @@
             </div>
 
             <div class="cc-field">
-                <label asp-for="Description">Açıklama</label>
-                <textarea asp-for="Description" placeholder="Örn. Denize yürüme mesafesinde, manzaralı konaklamalar." maxlength="250"></textarea>
+                <label asp-for="Description">@L["Açıklama"]</label>
+                <textarea asp-for="Description" placeholder="@L["Örn. Denize yürüme mesafesinde, manzaralı konaklamalar."]" maxlength="250"></textarea>
                 <div class="cc-hint-row">
                     <span asp-validation-for="Description"></span>
                     <span class="cc-counter" data-counter-for="Description" data-max="250">0/250</span>
@@ -78,11 +78,11 @@
         <!-- İkon -->
         <div class="cc-section">
             <div class="cc-section-head">
-                <h2>İkon<span style="color:var(--danger);margin-left:2px">*</span></h2>
-                <p>Kategoriyi temsil eden ikonu seçin.</p>
+                <h2>@L["İkon"]<span style="color:var(--danger);margin-left:2px">*</span></h2>
+                <p>@L["Kategoriyi temsil eden ikonu seçin."]</p>
             </div>
             <fieldset class="cc-icons">
-                <legend class="sr-only">Kategori ikonu</legend>
+                <legend class="sr-only">@L["Kategori ikonu"]</legend>
                 @foreach (var icon in icons)
                 {
                     <div class="cc-icon">
@@ -100,7 +100,7 @@
         <!-- Durum -->
         <div class="cc-section">
             <div class="cc-section-head">
-                <h2>Yayın durumu</h2>
+                <h2>@L["Yayın durumu"]</h2>
             </div>
             <label class="cc-switch" for="IsActive">
                 <span>
@@ -116,25 +116,29 @@
             <input type="hidden" name="IsActive" value="false" />
         </div>
 
+
+        <div class="cc-section">
+            @await Html.PartialAsync("_TranslationBlock", new TranslationBlockModel { Fields = new() { new TranslationField { Key = "name", Label = L["Kategori adı"], Property = "NameTranslations", SourceSelector = "#CategoryName", Values = Model?.NameTranslations, Multiline = false }, new TranslationField { Key = "description", Label = L["Açıklama"], Property = "DescriptionTranslations", SourceSelector = "#Description", Values = Model?.DescriptionTranslations, Multiline = true } } })
+        </div>
         <div class="cc-actions">
-            <a class="btn btn-ghost" asp-action="CategoryList">Vazgeç</a>
+            <a class="btn btn-ghost" asp-action="CategoryList">@L["Vazgeç"]</a>
             <button type="submit" class="btn btn-accent" id="saveBtn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                Kategoriyi Kaydet
+                @L["Kategoriyi Kaydet"]
             </button>
         </div>
     </form>
 
     <!-- ▼▼▼ Önizleme ▼▼▼ -->
-    <aside class="cc-side" aria-label="Önizleme">
+    <aside class="cc-side" aria-label="@L["Önizleme"]">
         <section class="card">
-            <div class="card-head"><h2>Önizleme</h2><span class="meta">Misafir görünümü</span></div>
+            <div class="card-head"><h2>@L["Önizleme"]</h2><span class="meta">@L["Misafir görünümü"]</span></div>
             <div class="cc-preview">
                 <!-- Kategori çubuğu görünümü -->
                 <div class="cc-chips" aria-hidden="true">
                     <span class="cc-chip">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7M5.5 9.5V20h13V9.5M10 20v-5h4v5" /></svg>
-                        Tümü
+                        @L["Tümü"]
                     </span>
                     <span class="cc-chip is-active">
                         <span class="pv-icon-slot"></span>
@@ -142,7 +146,7 @@
                     </span>
                     <span class="cc-chip">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 19.5L9 8l4 7 2.5-4 6 8.5z" /></svg>
-                        Dağ
+                        @L["Dağ"]
                     </span>
                 </div>
 
@@ -159,11 +163,11 @@
         </section>
 
         <section class="card cc-tips">
-            <h2>İpuçları</h2>
+            <h2>@L["İpuçları"]</h2>
             <ul>
                 <li>Kısa ve akılda kalıcı bir ad seçin (1–3 kelime).</li>
-                <li>Açıklama, kategorinin hangi konaklamaları kapsadığını anlatmalı.</li>
-                <li>Pasif kategoriler listede kalır, misafirlere gösterilmez.</li>
+                <li>@L["Açıklama, kategorinin hangi konaklamaları kapsadığını anlatmalı."]</li>
+                <li>@L["Pasif kategoriler listede kalır, misafirlere gösterilmez."]</li>
             </ul>
         </section>
     </aside>

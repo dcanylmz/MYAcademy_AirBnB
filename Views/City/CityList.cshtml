@@ -1,7 +1,7 @@
-﻿@using MYAcademy_AirBnB.Dtos.CityDtos
+@using MYAcademy_AirBnB.Dtos.CityDtos
 @model List<ResultCityDto>
 @{
-    ViewData["Title"] = "Şehir Listesi";
+    ViewData["Title"] = L["Şehir Listesi"];
     Layout = "~/Views/AdminLayout/Index.cshtml";
 
     // Model null gelirse sayfa patlamasın
@@ -279,13 +279,13 @@
 <!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
 <section class="page-head">
     <div>
-        <h1>Şehirler</h1>
-        <p>Konaklamaların listelendiği şehirleri görüntüleyin ve yönetin.</p>
+        <h1>@L["Şehirler"]</h1>
+        <p>@L["Konaklamaların listelendiği şehirleri görüntüleyin ve yönetin."]</p>
     </div>
     <div class="page-actions">
         <a class="btn btn-accent" asp-action="CreateCity">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-            Yeni Şehir
+            @L["Yeni Şehir"]
         </a>
     </div>
 </section>
@@ -293,8 +293,8 @@
 <!-- ▼▼▼ Şehir tablosu ▼▼▼ -->
 <section class="card" aria-labelledby="cityTableTitle">
     <div class="card-head" style="padding-bottom:16px;border-bottom:1px solid var(--line)">
-        <h2 id="cityTableTitle">Tüm Şehirler <span class="count-chip">@cities.Count</span></h2>
-        <span class="meta">Kayıt sırasına göre</span>
+        <h2 id="cityTableTitle">@L["Tüm Şehirler"] <span class="count-chip">@cities.Count</span></h2>
+        <span class="meta">@L["Kayıt sırasına göre"]</span>
     </div>
 
     @if (cities.Any())
@@ -302,9 +302,9 @@
         <div class="ct-tools">
             <label class="ct-search">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
-                <input type="search" id="citySearch" placeholder="Şehir veya ülke ara…" aria-label="Şehir veya ülke ara" autocomplete="off" />
+                <input type="search" id="citySearch" placeholder="@L["Şehir veya ülke ara…"]" aria-label="@L["Şehir veya ülke ara"]" autocomplete="off" />
             </label>
-            <span class="ct-stats"><b>@activeCount</b> aktif · <b>@countryCount</b> ülke</span>
+            <span class="ct-stats"><b>@activeCount</b> @L["aktif ·"] <b>@countryCount</b> @L["ülke"]</span>
         </div>
     }
 
@@ -313,10 +313,10 @@
             <thead>
                 <tr>
                     <th scope="col">#</th>
-                    <th scope="col">Şehir</th>
-                    <th scope="col">Açıklama</th>
-                    <th scope="col">Durum</th>
-                    <th scope="col" class="t-right">İşlemler</th>
+                    <th scope="col">@L["Şehir"]</th>
+                    <th scope="col">@L["Açıklama"]</th>
+                    <th scope="col">@L["Durum"]</th>
+                    <th scope="col" class="t-right">@L["İşlemler"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -324,7 +324,7 @@
                 {
                     <tr>
                         <td class="ct-empty" colspan="5">
-                            Henüz şehir eklenmemiş. <a asp-action="CreateCity">İlk şehri ekleyin</a>.
+                            @L["Henüz şehir eklenmemiş."] <a asp-action="CreateCity">@L["İlk şehri ekleyin"]</a>.
                         </td>
                     </tr>
                 }
@@ -360,36 +360,36 @@
                             <td class="c-status" data-label="Durum">
                                 @if (item.IsActive)
                                 {
-                                    <span class="badge b-ok">Aktif</span>
+                                    <span class="badge b-ok">@L["Aktif"]</span>
                                 }
                                 else
                                 {
-                                    <span class="badge b-done">Pasif</span>
+                                    <span class="badge b-done">@L["Pasif"]</span>
                                 }
                             </td>
                             <td class="c-act">
                                 <div class="ct-actions">
                                     <a class="ct-btn" asp-action="UpdateCity" asp-route-id="@item.CityId">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
-                                        Düzenle
+                                        @L["Düzenle"]
                                     </a>
                                     <a class="ct-btn is-danger" asp-action="DeleteCity" asp-route-id="@item.CityId" data-confirm="@item.CityName">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" /></svg>
-                                        Sil
+                                        @L["Sil"]
                                     </a>
                                 </div>
                             </td>
                         </tr>
                     }
                     <tr id="noMatchRow" hidden>
-                        <td class="ct-empty" colspan="5">Aramanızla eşleşen şehir bulunamadı.</td>
+                        <td class="ct-empty" colspan="5">@L["Aramanızla eşleşen şehir bulunamadı."]</td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
 
-    <div class="ct-foot">Toplam <b>@cities.Count</b> şehir</div>
+    <div class="ct-foot">@L["Toplam"] <b>@cities.Count</b> @L["şehir"]</div>
 </section>
 
 <script>

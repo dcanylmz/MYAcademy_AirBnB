@@ -1,67 +1,45 @@
-﻿@{
+@*
+    ADMIN LAYOUT — bütün admin sayfaları bu dosyayı Layout olarak kullanır.
+    Bölümler ViewComponent'lere ayrılmıştır: Style (head), Sidebar, Navbar (topbar), Script.
+*@
+@{
     Layout = null;
+    var notifyMessage = TempData["NotifyMessage"] as string;
+    var notifyType = TempData["NotifyType"] as string ?? "success";
 }
-
 <!DOCTYPE html>
-<html lang="tr">
-<!--
-  ╔══════════════════════════════════════════════════════════════════════╗
-  ║ STAYHOLM ADMIN — REZERVASYON LİSTESİ                                 ║
-  ║                                                                      ║
-  ║ Bu dosya ASP.NET Core MVC'ye taşınırken kolayca bölünebilmesi için   ║
-  ║ "PARTIAL" işaretleriyle ayrılmıştır. Her işaret arasındaki blok      ║
-  ║ olduğu gibi kesilip ilgili .cshtml dosyasına yapıştırılabilir.       ║
-  ║                                                                      ║
-  ║ Önerilen dosya yapısı                                                ║
-  ║   Views/Shared/_AdminLayout.cshtml      → <head>, iskelet, scriptler ║
-  ║   Views/Shared/_AdminSidebar.cshtml     → sol menü                   ║
-  ║   Views/Shared/_AdminTopbar.cshtml      → üst bar                    ║
-  ║   Views/Reservations/Index.cshtml       → @@RenderBody() içeriği      ║
-  ║     ├─ _PageHeader.cshtml               → başlık + aksiyon butonu    ║
-  ║     ├─ _StatCards.cshtml                → özet kartları              ║
-  ║     └─ _ReservationTable.cshtml         → filtre + tablo + sayfalama ║
-  ║   Views/Reservations/_Modals.cshtml     → detay/durum/iptal/not      ║
-  ║   Views/Shared/_AdminUi.cshtml          → işlem menüsü + bildirim    ║
-  ║   wwwroot/css/admin.css                 → <style> içeriği            ║
-  ║   wwwroot/js/admin-reservations.js      → <script> içeriği           ║
-  ║                                                                      ║
-  ║ CSS ve JS de aynı partial adlarıyla bölümlere ayrılmıştır.           ║
-  ║                                                                      ║
-  ║ VERİ: Rezervasyonlar JS dizisinde değil, _ReservationTable içindeki  ║
-  ║ <tbody id="tbody"> satırlarındadır. Düzenleme için oraya bakın.      ║
-  ╚══════════════════════════════════════════════════════════════════════╝
--->
-<!-- ▼▼▼ PARTIAL: Views/Shared/_AdminLayout.cshtml (HEAD) ▼▼▼ -->
+<html lang="@LocalizationExtensions.CurrentLanguage">
 @await Component.InvokeAsync("_AdminLayoutStyleComponentPartial")
-<!-- ▲▲▲ /PARTIAL: _AdminLayout (HEAD) ▲▲▲ -->
-
 <body>
-    <!-- ▼▼▼ PARTIAL: Views/Shared/_AdminLayout.cshtml (BODY AÇILIŞ) ▼▼▼ -->
     <div class="app">
-        <!-- ▲▲▲ /PARTIAL: _AdminLayout (BODY AÇILIŞ) ▲▲▲ -->
-        <!-- ▼▼▼ PARTIAL: Views/Shared/_AdminSidebar.cshtml ▼▼▼ -->
         @await Component.InvokeAsync("_AdminLayoutSidebarComponentPartial")
-        <!-- ▲▲▲ /PARTIAL: _AdminSidebar ▲▲▲ -->
-        <!-- ▼▼▼ PARTIAL: Views/Shared/_AdminLayout.cshtml (MAIN AÇILIŞ) ▼▼▼ -->
         <div class="backdrop" id="sbBackdrop"></div>
         <div class="main">
-            <!-- ▲▲▲ /PARTIAL: _AdminLayout (MAIN AÇILIŞ) ▲▲▲ -->
-            <!-- ▼▼▼ PARTIAL: Views/Shared/_AdminTopbar.cshtml ▼▼▼ -->
             @await Component.InvokeAsync("_AdminLayoutNavbarComponentPartial")
-
-            <!-- ▲▲▲ /PARTIAL: _AdminTopbar ▲▲▲ -->
             <main class="content" id="content">
                 @RenderBody()
             </main>
-
-           
-
-            <!-- ▼▼▼ PARTIAL: Views/Shared/_AdminLayout.cshtml (MAIN KAPANIŞ) ▼▼▼ -->
         </div>
     </div>
-    <!-- ▲▲▲ /PARTIAL: _AdminLayout (MAIN KAPANIŞ) ▲▲▲ -->
-    <!-- ▼▼▼ PARTIAL: Views/Shared/_AdminLayout.cshtml (SCRIPTS) → wwwroot/js/admin-reservations.js ▼▼▼ -->
+
+    @* İşlem bildirimi (TempData) *@
+    <div class="toast @(string.IsNullOrEmpty(notifyMessage) ? "" : "is-visible") toast-@notifyType" id="toast" role="status" aria-live="polite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        <span id="toastText">@notifyMessage</span>
+    </div>
+
+    @* JavaScript'e çevrilmiş metinler (onay pencereleri vb.) *@
+    <script>
+        window.STAYORA_I18N = @Json.Serialize(new
+        {
+            confirmDelete = L["Bu kayıt silinecek. Devam edilsin mi?"].Value,
+            aiWorking = L["AI çalışıyor…"].Value,
+            aiError = L["AI isteği başarısız oldu."].Value,
+            translated = L["Çeviriler dolduruldu. Kontrol edip kaydedin."].Value,
+            generated = L["Açıklama oluşturuldu. Okuyup düzenledikten sonra kaydedin."].Value
+        });
+    </script>
     @await Component.InvokeAsync("_AdminLayoutScriptComponentPartial")
-    <!-- ▲▲▲ /PARTIAL: _AdminLayout (SCRIPTS) ▲▲▲ -->
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

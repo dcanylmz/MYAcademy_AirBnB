@@ -1,29 +1,31 @@
-﻿using AutoMapper;
-using Microsoft.Extensions.Options;
+using AutoMapper;
 using MongoDB.Driver;
+using MYAcademy_AirBnB.Data;
 using MYAcademy_AirBnB.Dtos.CategoryDtos;
-using MYAcademy_AirBnB.Dtos.HouseDtos;
 using MYAcademy_AirBnB.Entities;
+using MYAcademy_AirBnB.Localization;
 using MYAcademy_AirBnB.Services.Abstract;
-using MYAcademy_AirBnB.Settings;
 
 namespace MYAcademy_AirBnB.Services.Concrete
 {
     public class CategoryService : ICategoryService
     {
         private readonly IMongoCollection<Category> _categoryCollection;
+        private readonly IMongoCollection<House> _houseCollection;
         private readonly IMapper _mapper;
-        public CategoryService(IOptions<MongoDBSettings> mongoDbSettings, IMapper mapper)
+
+        public CategoryService(MongoContext context, IMapper mapper)
         {
-            var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
-            var MongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
-            _categoryCollection = MongoDatabase.GetCollection<Category>(mongoDbSettings.Value.CategoryCollectionName);
+            _categoryCollection = context.Categories;
+            _houseCollection = context.Houses;
             _mapper = mapper;
         }
 
         public async Task CreateCategoryAsync(CreateCategoryDto createCategoryDto)
         {
             var category = _mapper.Map<Category>(createCategoryDto);
+            category.NameTranslations = createCategoryDto.NameTranslations.CleanTranslations();
+            category.DescriptionTranslations = createCategoryDto.DescriptionTranslations.CleanTranslations();
             await _categoryCollection.InsertOneAsync(category);
         }
 
@@ -34,12 +36,13 @@ namespace MYAcademy_AirBnB.Services.Concrete
 
         public async Task<List<ResultCategoryDto>> GetAllCategoriesAsync()
         {
-            var values = await _categoryCollection.Find(x => true).ToListAsync();
+            var values = await _categoryCollection.Find(x => true).SortBy(x => x.CategoryName).ToListAsync();
             return _mapper.Map<List<ResultCategoryDto>>(values);
         }
 
         public async Task<GetByIdCategoryDto> GetCategoryByIdAsync(string id)
         {
+            if (!IdHelper.IsValid(id)) return null!;
             var value = await _categoryCollection.Find(x => x.CategoryId == id).FirstOrDefaultAsync();
             return _mapper.Map<GetByIdCategoryDto>(value);
         }
@@ -47,7 +50,12 @@ namespace MYAcademy_AirBnB.Services.Concrete
         public async Task UpdateCategoryAsync(UpdateCategoryDto updateCategoryDto)
         {
             var value = _mapper.Map<Category>(updateCategoryDto);
+            value.NameTranslations = updateCategoryDto.NameTranslations.CleanTranslations();
+            value.DescriptionTranslations = updateCategoryDto.DescriptionTranslations.CleanTranslations();
             await _categoryCollection.ReplaceOneAsync(x => x.CategoryId == updateCategoryDto.CategoryId, value);
         }
+
+        public async Task<long> GetHouseCountAsync(string categoryId)
+            => await _houseCollection.CountDocumentsAsync(x => x.CategoryId == categoryId);
     }
 }

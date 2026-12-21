@@ -1,0 +1,30 @@
+@using MYAcademy_AirBnB.Dtos.HouseDtos
+@model GetByIdHouseDto
+@{
+    ViewData["Title"] = L["Konaklamayı Düzenle"];
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+}
+
+<section class="page-head">
+    <div>
+        <h1>@L["Konaklamayı Düzenle"]</h1>
+        <p>@Model.Title</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-action="HouseList">← @L["Konaklamalar"]</a>
+        <a class="btn btn-ghost" asp-controller="Stays" asp-action="Detail" asp-route-id="@Model.HouseId" target="_blank">@L["Sitede gör"]</a>
+    </div>
+</section>
+
+<section class="card">
+    <form asp-action="UpdateHouse" method="post" class="af" id="houseForm">
+        @* Kullanıcının görmediği ama ReplaceOne ile kaybolmaması gereken alanlar *@
+        <input type="hidden" name="HouseId" value="@Model.HouseId" />
+        <input type="hidden" name="CreatedDate" value="@Model.CreatedDate.ToString("o")" />
+        <partial name="_HouseForm" model="Model" />
+        <div class="af-actions">
+            <a class="btn btn-ghost" asp-action="HouseList">@L["Vazgeç"]</a>
+            <button type="submit" class="btn btn-accent">@L["Değişiklikleri kaydet"]</button>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,105 @@
+@using MYAcademy_AirBnB.Dtos.ReservationDtos
+@model ResultReservationDto
+@{
+    ViewData["Title"] = L["Rezervasyon"] + " " + UiHelper.ShortId(Model.ReservationId);
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+    var returnUrl = Url.Action("ReservationDetail", new { id = Model.ReservationId });
+}
+
+<section class="page-head">
+    <div>
+        <h1>@L["Rezervasyon"] @UiHelper.ShortId(Model.ReservationId)</h1>
+        <p>@L["Oluşturulma"]: @Model.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-action="ReservationList">← @L["Rezervasyonlar"]</a>
+        <a class="btn btn-accent" asp-action="UpdateReservation" asp-route-id="@Model.ReservationId">@L["Düzenle"]</a>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <div class="card-head">
+            <div class="detail-head">
+                <span class="thumb" style="background-image:url('@Model.HouseImageUrl')"></span>
+                <div>
+                    <h2><a asp-controller="Stays" asp-action="Detail" asp-route-id="@Model.HouseId" target="_blank">@Model.HouseTitle</a></h2>
+                    <span class="muted">@Model.DistrictName, İstanbul</span>
+                </div>
+            </div>
+            <div class="flex gap-8">
+                <span class="badge @UiHelper.StatusBadge(Model.Status)">@L[UiHelper.EnumText(Model.Status)]</span>
+                <span class="pay @UiHelper.PaymentClass(Model.PaymentStatus)">@L[UiHelper.EnumText(Model.PaymentStatus)]</span>
+            </div>
+        </div>
+        <dl class="kv">
+            <div><dt>@L["Müşteri"]</dt><dd><a asp-controller="AppUser" asp-action="AppUserDetail" asp-route-id="@Model.AppUserId">@Model.CustomerName</a></dd></div>
+            <div><dt>@L["E-posta"]</dt><dd>@(Model.CustomerEmail ?? "—")</dd></div>
+            <div><dt>@L["Giriş"]</dt><dd>@Model.CheckInDate.ToString("dddd, dd MMMM yyyy")</dd></div>
+            <div><dt>@L["Çıkış"]</dt><dd>@Model.CheckOutDate.ToString("dddd, dd MMMM yyyy")</dd></div>
+            <div><dt>@L["Gece"]</dt><dd>@Model.NightCount</dd></div>
+            <div><dt>@L["Kişi sayısı"]</dt><dd>@Model.GuestCount</dd></div>
+            <div><dt>@L["Ülke"]</dt><dd>@(string.IsNullOrWhiteSpace(Model.CustomerCountry) ? "—" : Model.CustomerCountry)</dd></div>
+            <div><dt>@L["Rezervasyon no"]</dt><dd>@Model.ReservationId</dd></div>
+        </dl>
+
+        <div class="status-actions">
+            @foreach (var s in Enum.GetValues<ReservationStatus>().Where(s => s != Model.Status))
+            {
+                <form asp-action="ChangeStatus" method="post" class="inline-form"
+                      data-confirm-message="@(s == ReservationStatus.Canceled ? L["Rezervasyon iptal edilsin mi? İptal edilen rezervasyon dolulukta sayılmaz."] : null)">
+                    <input type="hidden" name="id" value="@Model.ReservationId" />
+                    <input type="hidden" name="status" value="@s" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <button type="submit" class="btn btn-sm @(s == ReservationStatus.Canceled ? "btn-danger" : s == ReservationStatus.Confirmed ? "btn-accent" : "btn-ghost")">
+                        @(s switch
+                        {
+                            ReservationStatus.Confirmed => L["Onayla"],
+                            ReservationStatus.Completed => L["Tamamlandı olarak işaretle"],
+                            ReservationStatus.Canceled => L["İptal et"],
+                            _ => L["Beklemeye al"]
+                        })
+                    </button>
+                </form>
+            }
+        </div>
+    </section>
+
+    <div>
+        <section class="card">
+            <div class="card-head"><h2>@L["Ücret"]</h2></div>
+            <div class="card-pad">
+                <div class="quote-box">
+                    <div class="row"><span>@Model.PricePerNight.ToTry() × @Model.NightCount @L["gece"]</span><span>@Model.TotalPrice.ToTry()</span></div>
+                    <div class="row total"><span>@L["Toplam"]</span><span>@Model.TotalPrice.ToTry()</span></div>
+                </div>
+                <p class="form-hint mt-16">@L["Gecelik fiyat rezervasyon anında kaydedilir; konaklamanın fiyatı sonradan değişse bile bu rezervasyonun tutarı değişmez."]</p>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>@L["Ödeme durumu"]</h2></div>
+            <form asp-action="ChangePayment" method="post" class="card-pad flex gap-8 items-center">
+                <input type="hidden" name="id" value="@Model.ReservationId" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <select name="paymentStatus" class="select" style="flex:1">
+                    @foreach (var p in Enum.GetValues<PaymentStatus>())
+                    {
+                        <option value="@p" selected="@(Model.PaymentStatus == p)">@L[UiHelper.EnumText(p)]</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-dark">@L["Kaydet"]</button>
+            </form>
+            <p class="form-hint" style="padding:0 22px 18px">@L["Gerçek ödeme entegrasyonu yoktur; ödeme durumu admin tarafından işaretlenir."]</p>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>@L["Tehlikeli bölge"]</h2></div>
+            <form asp-action="DeleteReservation" method="post" class="card-pad" data-confirm-message="@L["Rezervasyon kalıcı olarak silinecek. Raporlarda tutulması için iptal etmeniz önerilir. Devam edilsin mi?"]">
+                <input type="hidden" name="id" value="@Model.ReservationId" />
+                <p class="form-hint" style="margin-bottom:12px">@L["Silmek yerine iptal etmeniz önerilir; iptal edilen kayıtlar raporlarda görünmeye devam eder."]</p>
+                <button type="submit" class="btn btn-ghost btn-sm text-danger">@L["Rezervasyonu sil"]</button>
+            </form>
+        </section>
+    </div>
+</div>

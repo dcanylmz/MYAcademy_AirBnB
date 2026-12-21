@@ -1,0 +1,254 @@
+@using MYAcademy_AirBnB.Dtos.HouseDtos
+@using MYAcademy_AirBnB.Dtos.AmenityDtos
+@model IHouseFormModel
+@*
+    Konaklama formunun ortak gövdesi (Create ve Update aynı alanları kullanır).
+    <form> etiketi ve gizli alanlar (HouseId, CreatedDate) çağıran view'dadır.
+*@
+@{
+    var categories = ViewBag.Categories as List<SelectListItem> ?? new();
+    var districts = ViewBag.Districts as List<SelectListItem> ?? new();
+    var amenities = ViewBag.Amenities as List<ResultAmenityDto> ?? new();
+    var districtCenters = ViewBag.DistrictCenters as Dictionary<string, double[]> ?? new();
+    var images = Model.Images ?? new();
+    string T(Dictionary<string, string>? d, string lang) => d != null && d.TryGetValue(lang, out var v) ? v : "";
+}
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+@* ---------- 1) Temel bilgiler + AI açıklama ---------- *@
+<div class="af-section">
+    <h2>@L["Temel bilgiler"]</h2>
+    <p>@L["Türkçe içerik asıl içeriktir; İngilizce ve Almanca çeviriler aşağıda."]</p>
+    <div class="af-grid">
+        <div class="af-field full">
+            <label for="Title">@L["Başlık"] *</label>
+            <input id="Title" name="Title" value="@Model.Title" class="input" maxlength="80" required />
+            <span asp-validation-for="Title"></span>
+        </div>
+        <div class="af-field full">
+            <div class="flex items-center justify-between">
+                <label for="Description">@L["Açıklama"]</label>
+                <div class="flex gap-8 items-center">
+                    <select id="aiTone" class="select" style="height:32px;min-width:0">
+                        <option value="warm">@L["Sıcak"]</option>
+                        <option value="luxury">@L["Lüks"]</option>
+                        <option value="family">@L["Aile dostu"]</option>
+                    </select>
+                    <button type="button" class="btn btn-ai btn-sm" id="aiDescBtn" title="@L["Başlık, bölge, kapasite ve olanaklardan açıklama üretir"]">✦ @L["AI ile açıklama üret"]</button>
+                </div>
+            </div>
+            <textarea id="Description" name="Description" rows="6" maxlength="3000">@Model.Description</textarea>
+            <input id="aiNotes" class="input" placeholder="@L["AI için ek not (isteğe bağlı): ör. yeni yenilendi, metroya 2 dk"]" />
+            <small class="form-hint">@L["AI'ın ürettiği metin sadece forma yazılır; siz okuyup düzenledikten sonra Kaydet'e basarak onaylarsınız."]</small>
+            <span asp-validation-for="Description"></span>
+        </div>
+    </div>
+
+    <div class="tr-block">
+        <div class="tr-block-head">
+            <div><b>@L["Çeviriler"]</b> <small>@L["Boş bırakılırsa Türkçe metin gösterilir."]</small></div>
+            <button type="button" class="btn btn-ghost btn-sm"
+                    data-ai-translate='{"title":{"source":"#Title","targets":{"en":"#TitleTranslations_en","de":"#TitleTranslations_de"}},"description":{"source":"#Description","targets":{"en":"#DescriptionTranslations_en","de":"#DescriptionTranslations_de"}}}'>✦ @L["AI ile çevir"]</button>
+        </div>
+        <div class="af-grid">
+            <div class="af-field"><label for="TitleTranslations_en"><span class="tr-flag">@L["EN"]</span>@L["Başlık"]</label><input class="input" id="TitleTranslations_en" name="TitleTranslations[en]" value="@T(Model.TitleTranslations, "en")" /></div>
+            <div class="af-field"><label for="TitleTranslations_de"><span class="tr-flag">@L["DE"]</span>@L["Başlık"]</label><input class="input" id="TitleTranslations_de" name="TitleTranslations[de]" value="@T(Model.TitleTranslations, "de")" /></div>
+            <div class="af-field"><label for="DescriptionTranslations_en"><span class="tr-flag">@L["EN"]</span>@L["Açıklama"]</label><textarea id="DescriptionTranslations_en" name="DescriptionTranslations[en]" rows="4">@T(Model.DescriptionTranslations, "en")</textarea></div>
+            <div class="af-field"><label for="DescriptionTranslations_de"><span class="tr-flag">@L["DE"]</span>@L["Açıklama"]</label><textarea id="DescriptionTranslations_de" name="DescriptionTranslations[de]" rows="4">@T(Model.DescriptionTranslations, "de")</textarea></div>
+        </div>
+    </div>
+</div>
+
+@* ---------- 2) Kategori, bölge, konum (REFERENCE alanlar → dropdown) ---------- *@
+<div class="af-section">
+    <h2>@L["Kategori ve konum"]</h2>
+    <p>@L["Listede aktif kategori ve bölgeler ile bu konaklamada zaten seçili olanlar görünür."]</p>
+    <div class="af-grid">
+        <div class="af-field">
+            <label for="CategoryId">@L["Kategori"] *</label>
+            <select id="CategoryId" name="CategoryId" class="select" required>
+                <option value="">@L["Kategori seçin"]</option>
+                @foreach (var c in categories)
+                {
+                    <option value="@c.Value" selected="@(c.Value == Model.CategoryId)">@c.Text</option>
+                }
+            </select>
+            <span asp-validation-for="CategoryId"></span>
+        </div>
+        <div class="af-field">
+            <label for="DistrictId">@L["Bölge"] *</label>
+            <select id="DistrictId" name="DistrictId" class="select" required>
+                <option value="">@L["Bölge seçin"]</option>
+                @foreach (var d in districts)
+                {
+                    <option value="@d.Value" selected="@(d.Value == Model.DistrictId)">@d.Text</option>
+                }
+            </select>
+            <span asp-validation-for="DistrictId"></span>
+        </div>
+        <div class="af-field full">
+            <label for="Address">@L["Adres"]</label>
+            <input id="Address" name="Address" value="@Model.Address" class="input" maxlength="200" />
+        </div>
+        <div class="af-field">
+            <label for="Latitude">@L["Enlem"]</label>
+            <input id="Latitude" name="Latitude" value="@Model.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="input" inputmode="decimal" />
+            <span asp-validation-for="Latitude"></span>
+        </div>
+        <div class="af-field">
+            <label for="Longitude">@L["Boylam"]</label>
+            <input id="Longitude" name="Longitude" value="@Model.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="input" inputmode="decimal" />
+            <span asp-validation-for="Longitude"></span>
+        </div>
+        <div class="af-field full">
+            <div id="houseMap" class="mini-map" data-centers='@Json.Serialize(districtCenters)'></div>
+            <small class="form-hint">@L["Konumu seçmek için haritaya tıklayın."]</small>
+        </div>
+    </div>
+</div>
+
+@* ---------- 3) Fiyat ve kapasite ---------- *@
+<div class="af-section">
+    <h2>@L["Fiyat ve kapasite"]</h2>
+    <div class="af-grid cols-3">
+        <div class="af-field">
+            <label for="PricePerNight">@L["Gecelik fiyat"] (₺) *</label>
+            <input id="PricePerNight" name="PricePerNight" type="number" min="1" step="1" value="@Model.PricePerNight.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" class="input" required />
+            <span asp-validation-for="PricePerNight"></span>
+        </div>
+        <div class="af-field">
+            <label for="GuestCapacity">@L["Misafir kapasitesi"] *</label>
+            <input id="GuestCapacity" name="GuestCapacity" type="number" min="1" max="30" value="@Model.GuestCapacity" class="input" required />
+            <span asp-validation-for="GuestCapacity"></span>
+        </div>
+        <div class="af-field">
+            <label for="SquareMeters">@L["Alan (m²)"]</label>
+            <input id="SquareMeters" name="SquareMeters" type="number" min="0" value="@Model.SquareMeters" class="input" />
+        </div>
+        <div class="af-field">
+            <label for="BedroomCount">@L["Yatak odası"]</label>
+            <input id="BedroomCount" name="BedroomCount" type="number" min="0" value="@Model.BedroomCount" class="input" />
+        </div>
+        <div class="af-field">
+            <label for="BedCount">@L["Yatak"]</label>
+            <input id="BedCount" name="BedCount" type="number" min="0" value="@Model.BedCount" class="input" />
+        </div>
+        <div class="af-field">
+            <label for="BathroomCount">@L["Banyo"]</label>
+            <input id="BathroomCount" name="BathroomCount" type="number" min="0" value="@Model.BathroomCount" class="input" />
+        </div>
+    </div>
+</div>
+
+@* ---------- 4) Olanaklar: aynı isimli checkbox'lar → List<string> AmenityIds ---------- *@
+<div class="af-section">
+    <h2>@L["Olanaklar"]</h2>
+    <p>@L["Konaklamada bulunan olanakları işaretleyin."]</p>
+    @if (!amenities.Any())
+    {
+        <p class="muted">@L["Henüz aktif olanak yok."] <a asp-controller="Amenity" asp-action="CreateAmenity">@L["Olanak ekleyin"]</a></p>
+    }
+    <div class="am-grid">
+        @foreach (var a in amenities)
+        {
+            <div class="am-opt">
+                <input type="checkbox" name="AmenityIds" id="am-@a.AmenityId" value="@a.AmenityId" data-name="@a.AmenityName"
+                       checked="@(Model.AmenityIds?.Contains(a.AmenityId) == true)" />
+                <label for="am-@a.AmenityId">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">@Html.Raw(AmenityIcons.GetSvg(a.AmenityIcon))</svg>
+                    @a.AmenityName @(a.IsActive ? "" : "(" + L["pasif"] + ")")
+                </label>
+            </div>
+        }
+    </div>
+</div>
+
+@* ---------- 5) Görseller (EMBED) ---------- *@
+<div class="af-section">
+    <h2>@L["Görseller"]</h2>
+    <p>@L["Kapak görseli listelerde, galeri görselleri detay sayfasında gösterilir."]</p>
+    <div class="af-grid">
+        <div class="af-field full">
+            <label for="ImageUrl">@L["Kapak görseli (URL)"]</label>
+            <input id="ImageUrl" name="ImageUrl" value="@Model.ImageUrl" class="input" placeholder="@L["https://..."]" />
+        </div>
+        @for (var i = 0; i < 4; i++)
+        {
+            <div class="af-field">
+                <label for="img-@i">@L["Galeri görseli"] @(i + 1)</label>
+                <input id="img-@i" name="Images" value="@(images.ElementAtOrDefault(i))" class="input" placeholder="@L["https://..."]" />
+            </div>
+        }
+    </div>
+</div>
+
+@* ---------- 6) Yayın ve öne çıkarma ---------- *@
+<div class="af-section">
+    <h2>@L["Yayın durumu"]</h2>
+    <label class="switch-row">
+        <span><b>@L["Yayında"]</b><small>@L["Kapalıysa konaklama kaydedilir ama sitede gösterilmez."]</small></span>
+        <input type="checkbox" name="IsActive" value="true" checked="@Model.IsActive" />
+    </label>
+    <input type="hidden" name="IsActive" value="false" />
+    <label class="switch-row">
+        <span><b>@L["Öne çıkar"]</b><small>@L["Açıksa ana sayfadaki öne çıkan konaklamalarda gösterilir."]</small></span>
+        <input type="checkbox" name="IsFeatured" value="true" checked="@Model.IsFeatured" />
+    </label>
+    <input type="hidden" name="IsFeatured" value="false" />
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+    (function () {
+        const $ = s => document.querySelector(s);
+
+        /* ---- Konum seçimi (Leaflet + OpenStreetMap) ---- */
+        const mapEl = $("#houseMap");
+        if (mapEl && window.L) {
+            const lat = $("#Latitude"), lng = $("#Longitude");
+            const num = v => parseFloat(String(v).replace(",", "."));
+            const start = [num(lat.value) || 41.0082, num(lng.value) || 28.9784];
+            const map = L.map(mapEl).setView(start, 13);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(map);
+            const marker = L.marker(start, { draggable: true }).addTo(map);
+            const set = ll => { lat.value = ll.lat.toFixed(6); lng.value = ll.lng.toFixed(6); marker.setLatLng(ll); };
+            map.on("click", e => set(e.latlng));
+            marker.on("dragend", () => set(marker.getLatLng()));
+            // Bölge seçilince harita o bölgenin merkezine gider
+            const centers = JSON.parse(mapEl.dataset.centers || "{}");
+            $("#DistrictId").addEventListener("change", e => {
+                const c = centers[e.target.value];
+                if (c && c[0]) { map.setView(c, 14); set({ lat: c[0], lng: c[1] }); }
+            });
+        }
+
+        /* ---- AI ile açıklama üretimi (senaryo 3) ---- */
+        const btn = $("#aiDescBtn");
+        if (btn) btn.addEventListener("click", async () => {
+            const sel = id => { const s = $(id); return s && s.value ? s.options[s.selectedIndex].text : ""; };
+            const body = {
+                title: $("#Title").value.trim(),
+                categoryName: sel("#CategoryId"),
+                districtName: sel("#DistrictId"),
+                guestCapacity: +$("#GuestCapacity").value || 0,
+                bedroomCount: +$("#BedroomCount").value || 0,
+                bedCount: +$("#BedCount").value || 0,
+                bathroomCount: +$("#BathroomCount").value || 0,
+                squareMeters: +$("#SquareMeters").value || 0,
+                pricePerNight: +$("#PricePerNight").value || 0,
+                amenities: [...document.querySelectorAll('input[name="AmenityIds"]:checked')].map(x => x.dataset.name),
+                notes: $("#aiNotes").value,
+                tone: $("#aiTone").value
+            };
+            stayoraBusy(btn, true);
+            try {
+                const r = await stayoraPostJson("@Url.Action("HouseDescription", "Ai")", body);
+                if (r.success) { $("#Description").value = r.text; stayoraToast(STAYORA_I18N.generated, "success"); }
+                else stayoraToast(r.error || STAYORA_I18N.aiError, "error");
+            } catch (e) { stayoraToast(STAYORA_I18N.aiError, "error"); }
+            finally { stayoraBusy(btn, false); }
+        });
+    })();
+</script>

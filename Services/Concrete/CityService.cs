@@ -1,11 +1,9 @@
-﻿using AutoMapper;
-using Microsoft.Extensions.Options;
+using AutoMapper;
 using MongoDB.Driver;
-using MYAcademy_AirBnB.Dtos.CategoryDtos;
 using MYAcademy_AirBnB.Dtos.CityDtos;
 using MYAcademy_AirBnB.Entities;
 using MYAcademy_AirBnB.Services.Abstract;
-using MYAcademy_AirBnB.Settings;
+using MYAcademy_AirBnB.Data;
 
 namespace MYAcademy_AirBnB.Services.Concrete
 {
@@ -14,11 +12,9 @@ namespace MYAcademy_AirBnB.Services.Concrete
         private readonly IMongoCollection<City> _cityCollection;
         private readonly IMapper _mapper;
 
-        public CityService(IMapper mapper, IOptions<MongoDBSettings> mongoDbSettings)
+        public CityService(IMapper mapper, MongoContext context)
         {
-            var mongoClient = new MongoClient(mongoDbSettings.Value.ConnectionString);
-            var MongoDatabase = mongoClient.GetDatabase(mongoDbSettings.Value.DatabaseName);
-            _cityCollection = MongoDatabase.GetCollection<City>(mongoDbSettings.Value.CityCollectionName);
+            _cityCollection = context.Cities;
             _mapper = mapper;
         }
 

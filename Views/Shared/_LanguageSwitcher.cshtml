@@ -1,0 +1,16 @@
+@*
+    Dil seçici: TR / EN / DE. Seçim LanguageController ile cookie'ye yazılır,
+    kullanıcı aynı sayfaya geri döner (returnUrl).
+*@
+@{
+    var current = LocalizationExtensions.CurrentLanguage;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var languages = new[] { ("tr", "TR", "Türkçe"), ("en", "EN", "English"), ("de", "DE", "Deutsch") };
+}
+<div class="lang-switch" role="group" aria-label="@L["Dil seçimi"]">
+    @foreach (var (code, shortName, name) in languages)
+    {
+        <a asp-controller="Language" asp-action="Change" asp-route-culture="@code" asp-route-returnUrl="@returnUrl"
+           class="lang-opt @(current == code ? "is-active" : "")" title="@name" lang="@code" aria-current="@(current == code ? "true" : null)">@shortName</a>
+    }
+</div>

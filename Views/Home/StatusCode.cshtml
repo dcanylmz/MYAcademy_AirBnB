@@ -1,0 +1,15 @@
+@{
+    var code = ViewBag.Code is int c ? c : 404;
+    ViewData["Title"] = code == 404 ? L["Sayfa bulunamadı"] : L["Bir sorun oluştu"];
+    var isAdminArea = Context.User.Identity?.IsAuthenticated == true;
+}
+<div class="container status-page">
+    <div class="code">@code</div>
+    <h1>@(code == 404 ? L["Aradığınız sayfa bulunamadı."] : code == 403 ? L["Bu sayfaya erişim yetkiniz yok."] : L["İsteğiniz işlenemedi."])</h1>
+    <p>@L["Bağlantı eski olabilir ya da kayıt kaldırılmış olabilir."]</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">@L["Ana sayfaya dön"]</a>
+    @if (isAdminArea)
+    {
+        <a class="btn btn-line" asp-controller="Dashboard" asp-action="Index">@L["Yönetim paneli"]</a>
+    }
+</div>

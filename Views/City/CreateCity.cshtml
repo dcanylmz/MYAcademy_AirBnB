@@ -1,7 +1,7 @@
-﻿@using MYAcademy_AirBnB.Dtos.CityDtos
+@using MYAcademy_AirBnB.Dtos.CityDtos
 @model CreateCityDto
 @{
-    ViewData["Title"] = "Yeni Şehir";
+    ViewData["Title"] = L["Yeni Şehir"];
     Layout = "~/Views/AdminLayout/Index.cshtml";
 }
 
@@ -339,11 +339,11 @@
 <!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
 <section class="page-head">
     <div>
-        <h1>Yeni Şehir</h1>
-        <p>Konaklamaların listeleneceği yeni bir şehir ekleyin.</p>
+        <h1>@L["Yeni Şehir"]</h1>
+        <p>@L["Konaklamaların listeleneceği yeni bir şehir ekleyin."]</p>
     </div>
     <div class="page-actions">
-        <a class="cc-cancel" asp-action="CityList">← Şehir Listesi</a>
+        <a class="cc-cancel" asp-action="CityList">@L["← Şehir Listesi"]</a>
     </div>
 </section>
 
@@ -352,8 +352,8 @@
     <!-- ▼▼▼ Form ▼▼▼ -->
     <form class="card" asp-action="CreateCity" method="post" aria-labelledby="cityFormTitle">
         <div class="card-head" style="padding-bottom:16px;border-bottom:1px solid var(--line)">
-            <h2 id="cityFormTitle">Şehir Bilgileri</h2>
-            <span class="meta"><span style="color:var(--danger)">*</span> zorunlu alan</span>
+            <h2 id="cityFormTitle">@L["Şehir Bilgileri"]</h2>
+            <span class="meta"><span style="color:var(--danger)">*</span> @L["zorunlu alan"]</span>
         </div>
 
         <div class="cc-body">
@@ -361,16 +361,16 @@
 
             <div class="cc-row">
                 <div class="cc-field">
-                    <label asp-for="CityName">Şehir Adı<span class="req">*</span></label>
-                    <input asp-for="CityName" class="cc-input" placeholder="Örn. Antalya" maxlength="60" required autocomplete="off" />
+                    <label asp-for="CityName">@L["Şehir Adı"]<span class="req">*</span></label>
+                    <input asp-for="CityName" class="cc-input" placeholder="@L["Örn. Antalya"]" maxlength="60" required autocomplete="off" />
                     <span asp-validation-for="CityName" class="cc-err"></span>
                 </div>
 
                 <div class="cc-field">
-                    <label asp-for="CountryName">Ülke<span class="req">*</span></label>
+                    <label asp-for="CountryName">@L["Ülke"]<span class="req">*</span></label>
                     <div class="cc-input-icon">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5S9.6 5.9 12 3.5z" /></svg>
-                        <input asp-for="CountryName" class="cc-input" placeholder="Örn. Türkiye" list="countryOptions" maxlength="60" required autocomplete="off" />
+                        <input asp-for="CountryName" class="cc-input" placeholder="@L["Örn. Türkiye"]" list="countryOptions" maxlength="60" required autocomplete="off" />
                     </div>
                     <datalist id="countryOptions">
                         <option value="Türkiye"></option>
@@ -389,20 +389,20 @@
             </div>
 
             <div class="cc-field">
-                <label asp-for="Description">Açıklama</label>
-                <textarea asp-for="Description" class="cc-input" rows="4" maxlength="500" placeholder="Şehri misafirlere kısaca tanıtın: öne çıkan yerler, atmosfer, ne zaman gidilmeli…"></textarea>
+                <label asp-for="Description">@L["Açıklama"]</label>
+                <textarea asp-for="Description" class="cc-input" rows="4" maxlength="500" placeholder="@L["Şehri misafirlere kısaca tanıtın: öne çıkan yerler, atmosfer, ne zaman gidilmeli…"]"></textarea>
                 <div class="cc-hint">
-                    <span>Şehir sayfasında ve kartlarda gösterilir.</span>
+                    <span>@L["Şehir sayfasında ve kartlarda gösterilir."]</span>
                     <span><span id="descCount">0</span>/500</span>
                 </div>
                 <span asp-validation-for="Description" class="cc-err"></span>
             </div>
 
             <div class="cc-field">
-                <label asp-for="ImageUrl">Kapak Görseli URL</label>
+                <label asp-for="ImageUrl">@L["Kapak Görseli URL"]</label>
                 <div class="cc-input-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="M20.5 15.5l-4.5-4.5-8 8.5" /></svg>
-                    <input asp-for="ImageUrl" type="url" class="cc-input" placeholder="https://…/antalya.jpg" autocomplete="off" />
+                    <input asp-for="ImageUrl" type="url" class="cc-input" placeholder="@L["https://…/antalya.jpg"]" autocomplete="off" />
                 </div>
                 <div class="cc-hint">
                     <span id="imgHint">Yatay (4:3 veya 16:9) bir görsel önerilir. Önizleme sağda görünür.</span>
@@ -412,41 +412,41 @@
 
             <label class="cc-switch" for="IsActive">
                 <span>
-                    <b>Yayında</b>
-                    <small>Kapalıysa şehir sitede listelenmez, sadece panelde görünür.</small>
+                    <b>@L["Yayında"]</b>
+                    <small>@L["Kapalıysa şehir sitede listelenmez, sadece panelde görünür."]</small>
                 </span>
                 <input asp-for="IsActive" type="checkbox" role="switch" />
             </label>
         </div>
 
         <div class="cc-foot">
-            <a class="cc-cancel" asp-action="CityList">Vazgeç</a>
+            <a class="cc-cancel" asp-action="CityList">@L["Vazgeç"]</a>
             <button type="submit" class="btn btn-accent">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                Şehri Kaydet
+                @L["Şehri Kaydet"]
             </button>
         </div>
     </form>
 
     <!-- ▼▼▼ Canlı önizleme ▼▼▼ -->
-    <aside class="cc-preview" aria-label="Önizleme">
-        <div class="cc-pv-label">Önizleme</div>
+    <aside class="cc-preview" aria-label="@L["Önizleme"]">
+        <div class="cc-pv-label">@L["Önizleme"]</div>
         <div class="card cc-pv-card">
             <div class="cc-pv-img" id="pvImgWrap">
                 <img id="pvImg" alt="" />
                 <div class="cc-pv-empty">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="M20.5 15.5l-4.5-4.5-8 8.5" /></svg>
-                    <span id="pvImgText">Görsel URL'si girildiğinde burada görünür</span>
+                    <span id="pvImgText">@L["Görsel URL'si girildiğinde burada görünür"]</span>
                 </div>
                 <span class="cc-pv-status" id="pvStatus"></span>
             </div>
             <div class="cc-pv-body">
-                <h3 id="pvName">Şehir adı</h3>
+                <h3 id="pvName">@L["Şehir adı"]</h3>
                 <div class="cc-pv-country">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
-                    <span id="pvCountry">Ülke</span>
+                    <span id="pvCountry">@L["Ülke"]</span>
                 </div>
-                <p class="cc-pv-desc" id="pvDesc">Açıklama burada görünecek.</p>
+                <p class="cc-pv-desc" id="pvDesc">@L["Açıklama burada görünecek."]</p>
             </div>
         </div>
     </aside>

@@ -1,4 +1,4 @@
-﻿using MYAcademy_AirBnB.Dtos.CategoryDtos;
+using MYAcademy_AirBnB.Dtos.CategoryDtos;
 
 namespace MYAcademy_AirBnB.Services.Abstract
 {
@@ -9,5 +9,6 @@ namespace MYAcademy_AirBnB.Services.Abstract
         Task CreateCategoryAsync(CreateCategoryDto createCategoryDto);
         Task DeleteCategoryAsync(string id);
         Task UpdateCategoryAsync(UpdateCategoryDto updateCategoryDto);
+        Task<long> GetHouseCountAsync(string categoryId);
     }
 }

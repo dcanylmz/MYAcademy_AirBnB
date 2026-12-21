@@ -1,0 +1,325 @@
+@using MYAcademy_AirBnB.Dtos.StayDtos
+@using System.Globalization
+@model StayDetailDto
+@{
+    var h = Model.House;
+    ViewData["Title"] = h.Title;
+    var today = DateTime.Today;
+    var qIn = Context.Request.Query["checkIn"].ToString();
+    var qOut = Context.Request.Query["checkOut"].ToString();
+    var qGuests = int.TryParse(Context.Request.Query["guests"], out var g) ? Math.Clamp(g, 1, Math.Max(1, h.GuestCapacity)) : Math.Min(2, Math.Max(1, h.GuestCapacity));
+    var gallery = Model.Gallery.Any() ? Model.Gallery : new List<string> { h.ImageUrl ?? "" };
+    var maxDist = Math.Max(1, Model.RatingDistribution.Max());
+    var success = TempData["RequestSuccess"] as string;
+    var errors = (TempData["RequestErrors"] as string)?.Split('|', StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
+    var inv = CultureInfo.InvariantCulture;
+}
+
+@section Head {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+}
+
+<div class="container">
+    <nav class="crumbs" aria-label="@L["Konum"]">
+        <a asp-controller="Home" asp-action="Index">@L["Ana sayfa"]</a> /
+        <a asp-action="Index">@L["Konaklamalar"]</a> /
+        <a asp-action="Index" asp-route-DistrictId="@h.DistrictId">@h.DistrictName</a>
+    </nav>
+
+    <div class="detail-head">
+        <div>
+            <h1>@h.Title</h1>
+            <div class="meta">
+                @if (h.ReviewCount > 0)
+                {
+                    <span class="rating"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>@h.AverageRating.ToString("0.0") · <a href="#reviews">@h.ReviewCount @L["yorum"]</a></span>
+                }
+                <span>@h.DistrictName, İstanbul</span>
+                <span>@h.CategoryName</span>
+            </div>
+        </div>
+        @if (h.IsFeatured)
+        {
+            <span class="chip" style="border-color:var(--accent);background:var(--accent-soft)">★ @L["Öne çıkan"]</span>
+        }
+    </div>
+
+    <div class="gallery">
+        @for (int i = 0; i < Math.Min(5, gallery.Count); i++)
+        {
+            <button type="button" data-index="@i" aria-label="@L["Fotoğrafı büyüt"] @(i + 1)"><img src="@gallery[i]" alt="@h.Title @(i + 1)" loading="@(i == 0 ? "eager" : "lazy")" /></button>
+        }
+    </div>
+
+    <div class="detail-layout">
+        <div>
+            <div class="facts">
+                <div class="fact"><b>@h.GuestCapacity</b>@L["misafir"]</div>
+                <div class="fact"><b>@h.BedroomCount</b>@L["yatak odası"]</div>
+                <div class="fact"><b>@h.BedCount</b>@L["yatak"]</div>
+                <div class="fact"><b>@h.BathroomCount</b>@L["banyo"]</div>
+                <div class="fact"><b>@h.SquareMeters m²</b>@L["alan"]</div>
+            </div>
+
+            <section class="block">
+                <h2>@L["Bu konaklama hakkında"]</h2>
+                <p class="desc">@h.Description</p>
+            </section>
+
+            @if (Model.Amenities.Any())
+            {
+                <section class="block">
+                    <h2>@L["Sunulan olanaklar"]</h2>
+                    <ul class="amenity-list">
+                        @foreach (var a in Model.Amenities)
+                        {
+                            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">@Html.Raw(AmenityIcons.GetSvg(a.AmenityIcon))</svg>@a.AmenityName</li>
+                        }
+                    </ul>
+                </section>
+            }
+
+            <section class="block">
+                <h2>@L["Konum"]</h2>
+                @if (Model.District != null)
+                {
+                    <div class="host-district" style="margin-bottom:16px">
+                        @if (!string.IsNullOrWhiteSpace(Model.District.ImageUrl))
+                        {
+                            <img src="@Model.District.ImageUrl" alt="@Model.District.DistrictName" loading="lazy" />
+                        }
+                        <div>
+                            <b>@Model.District.DistrictName</b>
+                            <p class="muted" style="margin-top:4px">@Model.District.Description</p>
+                            @if (!string.IsNullOrWhiteSpace(h.Address))
+                            {
+                                <p style="margin-top:6px;font-size:14px">@h.Address</p>
+                            }
+                        </div>
+                    </div>
+                }
+                @if (h.Latitude != 0 && h.Longitude != 0)
+                {
+                    <div id="map" data-lat="@h.Latitude.ToString(inv)" data-lng="@h.Longitude.ToString(inv)"></div>
+                    <p class="muted" style="font-size:12.5px;margin-top:6px">@L["Kesin adres rezervasyon onaylandıktan sonra paylaşılır."]</p>
+                }
+            </section>
+
+            <section class="block" id="reviews">
+                <h2>@L["Misafir yorumları"]</h2>
+                @if (!Model.Reviews.Any())
+                {
+                    <p class="muted">@L["Bu konaklama için henüz yorum yok."]</p>
+                }
+                else
+                {
+                    <div class="rating-summary">
+                        <div>
+                            <div class="big">@h.AverageRating.ToString("0.0")</div>
+                            <div class="muted" style="margin-top:6px">@Model.Reviews.Count @L["yorum"]</div>
+                        </div>
+                        <div>
+                            @for (int i = 5; i >= 1; i--)
+                            {
+                                var c = Model.RatingDistribution[i - 1];
+                                <div class="dist-row"><span>@i ★</span><div class="dist-bar"><span style="width:@(c * 100 / maxDist)%"></span></div><span>@c</span></div>
+                            }
+                        </div>
+                    </div>
+                    <div class="review-list">
+                        @foreach (var r in Model.Reviews.Take(8))
+                        {
+                            var (on, off) = UiHelper.Stars(r.Rating);
+                            <article class="review-item">
+                                <div class="review-who">
+                                    <span class="avatar">@UiHelper.Initials(r.FirstName, r.LastName)</span>
+                                    <div>
+                                        <b>@r.FirstName @(string.IsNullOrEmpty(r.LastName) ? "" : r.LastName[..1] + ".")</b>
+                                        <small>@r.CustomerCountry · @r.CreatedDate.ToLocalTime().ToString("MMMM yyyy")</small>
+                                    </div>
+                                </div>
+                                <span class="stars" style="display:block;margin-top:8px">@(new string('★', on))<span class="off">@(new string('★', off))</span></span>
+                                <p>@r.Comment</p>
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+
+        <aside>
+            <div class="booking" id="booking">
+                <div class="price"><b>@h.PricePerNight.ToTry()</b> / @L["gece"]</div>
+
+                @if (!string.IsNullOrEmpty(success))
+                {
+                    <div class="alert alert-ok" role="status">@success</div>
+                }
+                @if (errors.Any())
+                {
+                    <div class="alert alert-err" role="alert"><b>@L["Talebiniz gönderilemedi:"]</b><ul>@foreach (var e in errors) { <li>@e</li> }</ul></div>
+                }
+
+                <form asp-action="SendRequest" method="post" id="requestForm" novalidate>
+                    <input type="hidden" name="HouseId" value="@h.HouseId" />
+                    <div class="fp-row">
+                        <div class="field">
+                            <label for="bIn">@L["Giriş"]</label>
+                            <input class="input" type="date" id="bIn" name="CheckIn" value="@qIn" min="@today.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="field">
+                            <label for="bOut">@L["Çıkış"]</label>
+                            <input class="input" type="date" id="bOut" name="CheckOut" value="@qOut" min="@today.AddDays(1).ToString("yyyy-MM-dd")" required />
+                        </div>
+                    </div>
+                    <div class="field" style="margin-top:10px">
+                        <label for="bGuests">@L["Misafir sayısı"]</label>
+                        <input class="input" type="number" id="bGuests" name="Guests" min="1" max="@h.GuestCapacity" value="@qGuests" required />
+                        <small class="muted">@L["En fazla"] @h.GuestCapacity @L["misafir"]</small>
+                    </div>
+
+                    <div class="quote" id="quote" aria-live="polite" style="margin-top:12px"></div>
+
+                    <button type="button" class="btn btn-primary btn-block" id="openRequest" style="margin-top:12px">@L["Rezervasyon talebi oluştur"]</button>
+
+                    <div class="request-form @(errors.Any() ? "is-open" : "")" id="requestFields" style="margin-top:12px">
+                        <div class="fp-row">
+                            <div class="field"><label for="rFirst">@L["Ad"]</label><input class="input" id="rFirst" name="FirstName" maxlength="50" required autocomplete="given-name" /></div>
+                            <div class="field"><label for="rLast">@L["Soyad"]</label><input class="input" id="rLast" name="LastName" maxlength="50" required autocomplete="family-name" /></div>
+                        </div>
+                        <div class="field"><label for="rEmail">@L["E-posta"]</label><input class="input" type="email" id="rEmail" name="Email" maxlength="120" required autocomplete="email" /></div>
+                        <div class="fp-row">
+                            <div class="field"><label for="rPhone">@L["Telefon"]</label><input class="input" id="rPhone" name="PhoneNumber" maxlength="30" autocomplete="tel" /></div>
+                            <div class="field"><label for="rCountry">@L["Ülke"]</label><input class="input" id="rCountry" name="Country" maxlength="60" autocomplete="country-name" /></div>
+                        </div>
+                        <button type="submit" class="btn btn-dark btn-block" id="sendRequest">@L["Talebi gönder"]</button>
+                        <p class="small-note">@L["Üyelik gerekmez. Talebiniz onaylandığında e-posta ile bilgilendirilirsiniz; ödeme şimdi alınmaz."]</p>
+                    </div>
+                </form>
+
+                @if (Model.BookedRanges.Any())
+                {
+                    <div class="booked-list">
+                        @L["Dolu tarihler"]:
+                        <div>
+                            @foreach (var (cin, cout) in Model.BookedRanges.Take(8))
+                            {
+                                <span>@cin.ToString("dd.MM") – @cout.ToString("dd.MM")</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </aside>
+    </div>
+
+    @if (Model.Similar.Any())
+    {
+        <section class="section" style="padding-top:0">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">@L["Benzer konaklamalar"]</span>
+                    <h2>@L["Bunlar da ilginizi çekebilir"]</h2>
+                </div>
+            </div>
+            <div class="house-grid cols-4">
+                @foreach (var s in Model.Similar)
+                {
+                    <partial name="_HouseCard" model="s" />
+                }
+            </div>
+        </section>
+    }
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="@L["Fotoğraflar"]">
+    <button type="button" class="lb-close" aria-label="@L["Kapat"]">✕</button>
+    <button type="button" class="lb-prev" aria-label="@L["Önceki"]">‹</button>
+    <img alt="" />
+    <button type="button" class="lb-next" aria-label="@L["Sonraki"]">›</button>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+        (function () {
+            const T = @Json.Serialize(new
+            {
+                nights = L["gece"].Value,
+                total = L["Toplam"].Value,
+                unavailable = L["Seçtiğiniz tarihler dolu."].Value,
+                pick = L["Fiyatı görmek için tarih seçin."].Value,
+                error = L["Fiyat hesaplanamadı. Lütfen tekrar deneyin."].Value
+            });
+            const quoteUrl = "@Url.Action("Quote", new { houseId = h.HouseId })";
+            const $ = id => document.getElementById(id);
+            const inEl = $("bIn"), outEl = $("bOut"), gEl = $("bGuests"), box = $("quote");
+
+            // ---- Tarih bazlı fiyat hesabı ----
+            let timer;
+            function show(html) { box.innerHTML = html; box.classList.add("is-visible"); }
+            function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+            async function quote() {
+                if (!inEl.value || !outEl.value) { show('<span class="muted">' + esc(T.pick) + "</span>"); return; }
+                try {
+                    const res = await fetch(quoteUrl + "&checkIn=" + inEl.value + "&checkOut=" + outEl.value + "&guests=" + (gEl.value || 1));
+                    const q = await res.json();
+                    if (!q.isValid) { show('<div class="quote-err">' + q.errors.map(esc).join("<br>") + "</div>"); return; }
+                    if (!q.isAvailable) { show('<div class="quote-err">' + esc(T.unavailable) + "</div>"); return; }
+                    show('<div class="quote-row"><span>' + esc(q.pricePerNight) + " × " + q.nights + " " + esc(T.nights) + "</span><span>" + esc(q.total) + "</span></div>" +
+                        '<div class="quote-row total"><span>' + esc(T.total) + "</span><span>" + esc(q.total) + "</span></div>");
+                } catch { show('<div class="quote-err">' + esc(T.error) + "</div>"); }
+            }
+            const schedule = () => { clearTimeout(timer); timer = setTimeout(quote, 250); };
+            inEl.addEventListener("change", () => {
+                if (inEl.value) {
+                    const d = new Date(inEl.value); d.setDate(d.getDate() + 1);
+                    const min = d.toISOString().slice(0, 10);
+                    outEl.min = min; if (!outEl.value || outEl.value < min) outEl.value = min;
+                }
+                schedule();
+            });
+            outEl.addEventListener("change", schedule);
+            gEl.addEventListener("input", schedule);
+            quote();
+
+            // ---- Üyeliksiz talep formu ----
+            $("openRequest").addEventListener("click", () => {
+                $("requestFields").classList.add("is-open");
+                $("openRequest").hidden = true;
+                $("rFirst").focus();
+            });
+            if ($("requestFields").classList.contains("is-open")) $("openRequest").hidden = true;
+            $("requestForm").addEventListener("submit", e => {
+                if (!e.target.checkValidity()) { e.preventDefault(); e.target.reportValidity(); return; }
+                $("sendRequest").disabled = true;
+            });
+
+            // ---- Galeri ----
+            const images = @Json.Serialize(gallery);
+            const lb = $("lightbox"), lbImg = lb.querySelector("img");
+            let idx = 0;
+            const open = i => { idx = (i + images.length) % images.length; lbImg.src = images[idx]; lb.classList.add("is-open"); };
+            document.querySelectorAll(".gallery button").forEach(b => b.addEventListener("click", () => open(+b.dataset.index)));
+            lb.querySelector(".lb-close").onclick = () => lb.classList.remove("is-open");
+            lb.querySelector(".lb-prev").onclick = () => open(idx - 1);
+            lb.querySelector(".lb-next").onclick = () => open(idx + 1);
+            lb.addEventListener("click", e => { if (e.target === lb) lb.classList.remove("is-open"); });
+            document.addEventListener("keydown", e => {
+                if (!lb.classList.contains("is-open")) return;
+                if (e.key === "Escape") lb.classList.remove("is-open");
+                if (e.key === "ArrowLeft") open(idx - 1);
+                if (e.key === "ArrowRight") open(idx + 1);
+            });
+
+            // ---- Harita (bonus) ----
+            const mapEl = $("map");
+            if (mapEl && window.L) {
+                const pos = [parseFloat(mapEl.dataset.lat), parseFloat(mapEl.dataset.lng)];
+                const map = L.map(mapEl, { scrollWheelZoom: false }).setView(pos, 14);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "&copy; OpenStreetMap" }).addTo(map);
+                L.circle(pos, { radius: 220, color: "#C68A2D", fillColor: "#C68A2D", fillOpacity: .25 }).addTo(map);
+            }
+        })();
+    </script>
+}

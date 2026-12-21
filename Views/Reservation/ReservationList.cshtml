@@ -1,0 +1,150 @@
+@using MYAcademy_AirBnB.Dtos.ReservationDtos
+@model List<ResultReservationDto>
+@{
+    ViewData["Title"] = L["Rezervasyonlar"];
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+    var filter = ViewBag.Filter as ReservationFilterDto ?? new ReservationFilterDto();
+    var houses = ViewBag.Houses as List<SelectListItem> ?? new();
+    var active = Model.Where(x => x.Status != ReservationStatus.Canceled).ToList();
+    var query = Context.Request.QueryString.Value;
+}
+
+<section class="page-head">
+    <div>
+        <h1>@L["Rezervasyonlar"]</h1>
+        <p>@L["Tüm rezervasyonları görüntüleyin, durumlarını yönetin ve rapor alın."]</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" href="@Url.Action("Export")@query">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14" /></svg>
+            @L["Excel'e aktar"]
+        </a>
+        <a class="btn btn-ghost" asp-action="Calendar">@L["Takvim"]</a>
+        <a class="btn btn-accent" asp-action="CreateReservation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            @L["Yeni Rezervasyon"]
+        </a>
+    </div>
+</section>
+
+<section class="stats stats-4">
+    <div class="stat"><div class="stat-top"><span class="stat-label">@L["Listelenen"]</span></div><div class="stat-value">@Model.Count</div><div class="stat-note">@L["İptal"]: <b>@Model.Count(x => x.Status == ReservationStatus.Canceled)</b></div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">@L["Onay bekleyen"]</span></div><div class="stat-value">@Model.Count(x => x.Status == ReservationStatus.Pending)</div><div class="stat-note">@L["Onaylı"]: <b>@Model.Count(x => x.Status == ReservationStatus.Confirmed)</b></div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">@L["Toplam gece"]</span></div><div class="stat-value">@active.Sum(x => x.NightCount)</div><div class="stat-note">@L["iptaller hariç"]</div></div>
+    <div class="stat"><div class="stat-top"><span class="stat-label">@L["Toplam tutar"]</span></div><div class="stat-value">@active.Sum(x => x.TotalPrice).ToTry()</div><div class="stat-note">@L["Ödenmemiş"]: <b>@active.Where(x => x.PaymentStatus == PaymentStatus.Unpaid).Sum(x => x.TotalPrice).ToTry()</b></div></div>
+</section>
+
+<section class="card">
+    <form class="filters" method="get" asp-action="ReservationList">
+        <div class="f-field" style="flex:1 1 200px">
+            <label for="fSearch">@L["Ara"]</label>
+            <input class="input" id="fSearch" name="Search" value="@filter.Search" placeholder="@L["Müşteri, e-posta, konaklama veya no"]" />
+        </div>
+        <div class="f-field">
+            <label for="fStatus">@L["Durum"]</label>
+            <select class="select" id="fStatus" name="Status">
+                <option value="">@L["Tümü"]</option>
+                @foreach (var s in Enum.GetValues<ReservationStatus>())
+                {
+                    <option value="@s" selected="@(filter.Status == s)">@L[UiHelper.EnumText(s)]</option>
+                }
+            </select>
+        </div>
+        <div class="f-field">
+            <label for="fPay">@L["Ödeme"]</label>
+            <select class="select" id="fPay" name="PaymentStatus">
+                <option value="">@L["Tümü"]</option>
+                @foreach (var p in Enum.GetValues<PaymentStatus>())
+                {
+                    <option value="@p" selected="@(filter.PaymentStatus == p)">@L[UiHelper.EnumText(p)]</option>
+                }
+            </select>
+        </div>
+        <div class="f-field">
+            <label for="fHouse">@L["Konaklama"]</label>
+            <select class="select" id="fHouse" name="HouseId" asp-items="houses">
+                <option value="">@L["Tümü"]</option>
+            </select>
+        </div>
+        <div class="f-field">
+            <label for="fFrom">@L["Başlangıç"]</label>
+            <input class="input" type="date" id="fFrom" name="From" value="@filter.From?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="f-field">
+            <label for="fTo">@L["Bitiş"]</label>
+            <input class="input" type="date" id="fTo" name="To" value="@filter.To?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="f-field">
+            <span class="f-lbl">&nbsp;</span>
+            <div class="flex gap-8">
+                <button type="submit" class="btn btn-dark">@L["Filtrele"]</button>
+                <a class="btn btn-ghost" asp-action="ReservationList">@L["Temizle"]</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>@L["No"]</th>
+                    <th>@L["Müşteri"]</th>
+                    <th>@L["Konaklama"]</th>
+                    <th>@L["Tarihler"]</th>
+                    <th class="num">@L["Kişi"]</th>
+                    <th class="num">@L["Tutar"]</th>
+                    <th>@L["Durum"]</th>
+                    <th>@L["Ödeme"]</th>
+                    <th class="t-right">@L["İşlemler"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="9"><div class="empty"><b>@L["Kayıt bulunamadı."]</b><p class="muted">@L["Filtreleri değiştirip tekrar deneyin."]</p></div></td></tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="nowrap"><a asp-action="ReservationDetail" asp-route-id="@item.ReservationId"><b>@UiHelper.ShortId(item.ReservationId)</b></a></td>
+                        <td>
+                            <div class="cell-main">
+                                <div><b>@item.CustomerName</b><small>@item.CustomerEmail</small></div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-main">
+                                <span class="thumb" style="background-image:url('@item.HouseImageUrl')"></span>
+                                <div><b>@item.HouseTitle</b><small>@item.DistrictName</small></div>
+                            </div>
+                        </td>
+                        <td class="nowrap">@item.CheckInDate.ToString("dd.MM.yyyy") – @item.CheckOutDate.ToString("dd.MM.yyyy")<br /><small class="muted">@item.NightCount @L["gece"]</small></td>
+                        <td class="num">@item.GuestCount</td>
+                        <td class="num nowrap"><b>@item.TotalPrice.ToTry()</b><br /><small class="muted">@item.PricePerNight.ToTry() / @L["gece"]</small></td>
+                        <td><span class="badge @UiHelper.StatusBadge(item.Status)">@L[UiHelper.EnumText(item.Status)]</span></td>
+                        <td><span class="pay @UiHelper.PaymentClass(item.PaymentStatus)">@L[UiHelper.EnumText(item.PaymentStatus)]</span></td>
+                        <td>
+                            <div class="row-actions">
+                                @if (item.Status == ReservationStatus.Pending)
+                                {
+                                    <form asp-action="ChangeStatus" method="post" class="inline-form">
+                                        <input type="hidden" name="id" value="@item.ReservationId" />
+                                        <input type="hidden" name="status" value="Confirmed" />
+                                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                        <button type="submit" class="btn btn-ghost btn-sm text-success" title="@L["Onayla"]">✓ @L["Onayla"]</button>
+                                    </form>
+                                }
+                                <a class="btn btn-ghost btn-sm" asp-action="ReservationDetail" asp-route-id="@item.ReservationId">@L["Detay"]</a>
+                                <a class="btn btn-ghost btn-sm" asp-action="UpdateReservation" asp-route-id="@item.ReservationId">@L["Düzenle"]</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="table-foot">
+        <span>@L["Toplam"] <b>@Model.Count</b> @L["rezervasyon"]</span>
+        <span>@L["İptaller hariç tutar"]: <b>@active.Sum(x => x.TotalPrice).ToTry()</b></span>
+    </div>
+</section>

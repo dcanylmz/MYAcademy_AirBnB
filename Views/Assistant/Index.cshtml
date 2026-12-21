@@ -1,0 +1,106 @@
+@using MYAcademy_AirBnB.Dtos.AiDtos
+@using MYAcademy_AirBnB.Dtos.StayDtos
+@model AssistantResponseDto
+@{
+    ViewData["Title"] = L["AI Asistan"];
+    var aiConfigured = ViewBag.AiConfigured is bool b && b;
+    var query = string.IsNullOrEmpty(Model.Query) ? Context.Request.Query["q"].ToString() : Model.Query;
+    var filter = ViewBag.Filter as StayFilterDto;
+    var c = Model.Criteria;
+    var examples = new[]
+    {
+        L["4 kişilik aile için Boğaz manzaralı, gecelik 8.000 TL altı bir ev"].Value,
+        L["Kadıköy'de çalışma alanı ve Wi-Fi olan sessiz bir daire"].Value,
+        L["Sultanahmet'e yürüme mesafesinde tarihi bir ev"].Value,
+        L["Havuzlu, 6 kişilik lüks bir villa"].Value
+    };
+    var posted = Context.Request.Method == "POST";
+}
+
+<div class="container">
+    <div class="assistant">
+        <span class="eyebrow">✦ @L["AI Asistan"]</span>
+        <h1 style="font-size:32px;font-weight:800">@L["Size en uygun konaklamayı birlikte bulalım"]</h1>
+        <p class="muted" style="margin:8px 0 22px">@L["Ne aradığınızı kendi cümlelerinizle yazın: bütçe, kişi sayısı, tarih, semt veya olmazsa olmazlarınız."]</p>
+
+        <form class="assistant-box" method="post" asp-action="Index" id="assistantForm">
+            <label for="query" class="sr-only">@L["İsteğiniz"]</label>
+            <textarea class="textarea" id="query" name="query" maxlength="600" required placeholder="@L["Örn. Ağustosta 3 gece, 2 kişi, Beşiktaş civarında, gecelik 5.000 TL'ye kadar…"]">@query</textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap">
+                <div class="assistant-examples">
+                    @foreach (var e in examples)
+                    {
+                        <button type="button" data-example="@e">@e</button>
+                    }
+                </div>
+                <button class="btn btn-primary" type="submit" id="askBtn" @(aiConfigured ? "" : "disabled")>✦ @L["Öneri al"]</button>
+            </div>
+            @if (!aiConfigured)
+            {
+                <p class="alert alert-err" style="margin-top:12px">@L["AI asistanı şu anda kullanılamıyor. Konaklamaları filtrelerle arayabilirsiniz."] <a asp-controller="Stays" asp-action="Index"><b>@L["Konaklamalara git"]</b></a></p>
+            }
+            <p class="ai-disclaimer">@L["İsteğiniz yalnızca öneri üretmek için yapay zekâ servisine gönderilir; kişisel bilgilerinizi yazmayın."]</p>
+        </form>
+
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="alert alert-err" role="alert" style="margin-top:20px">
+                @Model.Error
+                <a asp-controller="Stays" asp-action="Index"><b>@L["Filtrelerle aramayı deneyin"]</b></a>
+            </div>
+        }
+
+        @if (posted && string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="ai-answer">
+                <span class="ai-label">✦ @L["Asistanın önerisi"]</span>
+                <p>@(Model.Answer ?? (Model.Houses.Any() ? L["İsteğinize en yakın konaklamalar aşağıda."].Value : L["Bu kriterlere uyan bir konaklama bulamadık. Bütçeyi veya tarihleri esnetmeyi deneyin."].Value))</p>
+                <div class="criteria">
+                    @if (!string.IsNullOrWhiteSpace(c.District)) { <span>📍 @c.District</span> }
+                    @if (!string.IsNullOrWhiteSpace(c.Category)) { <span>🏠 @c.Category</span> }
+                    @if (c.Guests.HasValue) { <span>👥 @c.Guests @L["misafir"]</span> }
+                    @if (c.MaxBudgetPerNight.HasValue) { <span>≤ @c.MaxBudgetPerNight.Value.ToTry() / @L["gece"]</span> }
+                    @if (c.CheckIn.HasValue && c.CheckOut.HasValue) { <span>📅 @c.CheckIn.Value.ToString("dd.MM.yyyy") – @c.CheckOut.Value.ToString("dd.MM.yyyy")</span> }
+                    @foreach (var a in c.Amenities) { <span>✓ @a</span> }
+                </div>
+                <p class="ai-disclaimer">@L["Öneriler yapay zekâ tarafından, yalnızca sitemizdeki gerçek ilanlar kullanılarak hazırlanır. Fiyat ve müsaitlik detay sayfasında kesinleşir."]</p>
+            </div>
+
+            @if (Model.Houses.Any())
+            {
+                ViewData["Nights"] = filter?.Nights ?? 0;
+                ViewData["DetailQuery"] = filter != null && filter.HasDates ? $"?checkIn={filter.CheckIn:yyyy-MM-dd}&checkOut={filter.CheckOut:yyyy-MM-dd}&guests={filter.Guests ?? 2}" : "";
+                <div class="house-grid" style="grid-template-columns:repeat(2,1fr);margin-top:24px">
+                    @foreach (var h in Model.Houses)
+                    {
+                        <partial name="_HouseCard" model="h" view-data="ViewData" />
+                    }
+                </div>
+                @if (filter != null)
+                {
+                    <p style="text-align:center;margin-top:20px">
+                        <a class="btn btn-line" asp-controller="Stays" asp-action="Index"
+                           asp-route-DistrictId="@filter.DistrictId" asp-route-CategoryId="@filter.CategoryId"
+                           asp-route-Guests="@filter.Guests" asp-route-MaxPrice="@filter.MaxPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                           asp-route-CheckIn="@filter.CheckIn?.ToString("yyyy-MM-dd")" asp-route-CheckOut="@filter.CheckOut?.ToString("yyyy-MM-dd")"
+                           asp-route-Sort="rating">@L["Tüm sonuçları filtrelerle gör"]</a>
+                    </p>
+                }
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const q = document.getElementById("query");
+            document.querySelectorAll("[data-example]").forEach(b => b.addEventListener("click", () => { q.value = b.dataset.example; q.focus(); }));
+            document.getElementById("assistantForm").addEventListener("submit", () => {
+                const btn = document.getElementById("askBtn");
+                btn.disabled = true;
+                btn.textContent = @Json.Serialize(L["Düşünüyor…"].Value);
+            });
+        })();
+    </script>
+}

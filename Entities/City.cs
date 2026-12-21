@@ -1,8 +1,9 @@
-﻿using MongoDB.Bson;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace MYAcademy_AirBnB.Entities
 {
+    [BsonIgnoreExtraElements]
     public class City
     {
         [BsonId]

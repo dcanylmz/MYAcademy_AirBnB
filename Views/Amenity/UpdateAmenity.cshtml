@@ -1,7 +1,7 @@
-﻿@using MYAcademy_AirBnB.Helpers
+@using MYAcademy_AirBnB.Helpers
 @model MYAcademy_AirBnB.Dtos.AmenityDtos.GetByIdAmenityDto
 @{
-    ViewData["Title"] = "Olanağı Düzenle";
+    ViewData["Title"] = L["Olanağı Düzenle"];
     Layout = "~/Views/AdminLayout/Index.cshtml";
 
     // Form, veritabanından gelen mevcut değerlerle dolar.
@@ -16,13 +16,13 @@
 <!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
 <section class="page-head">
     <div>
-        <h1>Olanağı Düzenle</h1>
-        <p><b>@Model.AmenityName</b> olanağının bilgilerini güncelleyin.</p>
+        <h1>@L["Olanağı Düzenle"]</h1>
+        <p><b>@Model.AmenityName</b> @L["olanağının bilgilerini güncelleyin."]</p>
     </div>
     <div class="page-actions">
         <a class="btn btn-ghost" asp-action="AmenityList">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
-            Olanak Listesi
+            @L["Olanak Listesi"]
         </a>
     </div>
 </section>
@@ -38,13 +38,13 @@
         <!-- Temel bilgiler -->
         <div class="cc-section">
             <div class="cc-section-head">
-                <h2>Temel bilgiler</h2>
-                <p>Olanak adı, konaklama detay sayfasında ve filtrelerde görünür.</p>
+                <h2>@L["Temel bilgiler"]</h2>
+                <p>@L["Olanak adı, konaklama detay sayfasında ve filtrelerde görünür."]</p>
             </div>
 
             <div class="cc-field">
-                <label asp-for="AmenityName">Olanak adı<span class="req">*</span></label>
-                <input asp-for="AmenityName" class="input" placeholder="Örn. Ücretsiz Wi-Fi" maxlength="40" required autocomplete="off" />
+                <label asp-for="AmenityName">@L["Olanak adı"]<span class="req">*</span></label>
+                <input asp-for="AmenityName" class="input" placeholder="@L["Örn. Ücretsiz Wi-Fi"]" maxlength="40" required autocomplete="off" />
                 <div class="cc-hint-row">
                     <span asp-validation-for="AmenityName"></span>
                     <span class="cc-counter" data-counter-for="AmenityName" data-max="40">0/40</span>
@@ -55,11 +55,11 @@
         <!-- İkon -->
         <div class="cc-section">
             <div class="cc-section-head">
-                <h2>İkon<span style="color:var(--danger);margin-left:2px">*</span></h2>
-                <p>Olanağı temsil eden ikonu seçin.</p>
+                <h2>@L["İkon"]<span style="color:var(--danger);margin-left:2px">*</span></h2>
+                <p>@L["Olanağı temsil eden ikonu seçin."]</p>
             </div>
             <fieldset class="cc-icons">
-                <legend class="sr-only">Olanak ikonu</legend>
+                <legend class="sr-only">@L["Olanak ikonu"]</legend>
                 @foreach (var icon in AmenityIcons.All)
                 {
                     <div class="cc-icon">
@@ -78,7 +78,7 @@
         <!-- Durum -->
         <div class="cc-section">
             <div class="cc-section-head">
-                <h2>Yayın durumu</h2>
+                <h2>@L["Yayın durumu"]</h2>
             </div>
             <label class="cc-switch" for="IsActive">
                 <span>
@@ -94,19 +94,23 @@
             <input type="hidden" name="IsActive" value="false" />
         </div>
 
+
+        <div class="cc-section">
+            @await Html.PartialAsync("_TranslationBlock", new TranslationBlockModel { Fields = new() { new TranslationField { Key = "name", Label = L["Olanak adı"], Property = "NameTranslations", SourceSelector = "#AmenityName", Values = Model?.NameTranslations, Multiline = false } } })
+        </div>
         <div class="cc-actions">
-            <a class="btn btn-ghost" asp-action="AmenityList">Vazgeç</a>
+            <a class="btn btn-ghost" asp-action="AmenityList">@L["Vazgeç"]</a>
             <button type="submit" class="btn btn-accent" id="saveBtn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                Değişiklikleri Kaydet
+                @L["Değişiklikleri Kaydet"]
             </button>
         </div>
     </form>
 
     <!-- ▼▼▼ Önizleme ▼▼▼ -->
-    <aside class="cc-side" aria-label="Önizleme">
+    <aside class="cc-side" aria-label="@L["Önizleme"]">
         <section class="card">
-            <div class="card-head"><h2>Önizleme</h2><span class="meta">Konaklama detayında</span></div>
+            <div class="card-head"><h2>@L["Önizleme"]</h2><span class="meta">@L["Konaklama detayında"]</span></div>
             <div class="cc-preview">
                 <div class="cc-pv-card">
                     <span class="cc-pv-icon pv-icon-slot"></span>
@@ -119,11 +123,11 @@
         </section>
 
         <section class="card cc-tips">
-            <h2>İpuçları</h2>
+            <h2>@L["İpuçları"]</h2>
             <ul>
                 <li>Kısa ve net bir ad seçin (1–3 kelime).</li>
-                <li>Pasif olanaklar listede kalır, yeni konaklamalarda seçilemez.</li>
-                <li>Bir olanağı silmek yerine pasif yapmak, ona bağlı konaklamaları etkilemez.</li>
+                <li>@L["Pasif olanaklar listede kalır, yeni konaklamalarda seçilemez."]</li>
+                <li>@L["Bir olanağı silmek yerine pasif yapmak, ona bağlı konaklamaları etkilemez."]</li>
             </ul>
         </section>
     </aside>

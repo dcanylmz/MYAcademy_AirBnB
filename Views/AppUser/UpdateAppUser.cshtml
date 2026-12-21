@@ -1,6 +1,6 @@
-﻿@model MYAcademy_AirBnB.Dtos.AppUserDtos.GetByIdAppUserDto
+@model MYAcademy_AirBnB.Dtos.AppUserDtos.GetByIdAppUserDto
 @{
-    ViewData["Title"] = "Müşteri Düzenle";
+    ViewData["Title"] = L["Müşteri Düzenle"];
     Layout = "~/Views/AdminLayout/Index.cshtml";
 
     var fullName = $"{Model.FirstName} {Model.LastName}".Trim();
@@ -14,13 +14,13 @@
 <!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
 <section class="page-head">
     <div>
-        <h1>Müşteriyi Düzenle</h1>
+        <h1>@L["Müşteriyi Düzenle"]</h1>
         <p>@(string.IsNullOrWhiteSpace(fullName) ? "Müşteri" : fullName) adlı müşterinin bilgilerini güncelleyin.</p>
     </div>
     <div class="page-actions">
         <a class="btn btn-ghost" asp-action="AppUserList">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
-            Müşteri Listesi
+            @L["Müşteri Listesi"]
         </a>
     </div>
 </section>
@@ -29,6 +29,7 @@
 
     <!-- ▼▼▼ Form ▼▼▼ -->
     <form class="card" asp-action="UpdateAppUser" method="post">
+        <div asp-validation-summary="ModelOnly" class="af-summary" style="margin:20px 22px 0"></div>
 
         <!-- Gizli alanlar: kullanıcı görmez ama POST ile birlikte gönderilir.
              AppUserId  → hangi kaydın güncelleneceği
@@ -39,55 +40,55 @@
         <!-- Kişisel bilgiler -->
         <div class="cc-section">
             <div class="cc-section-head">
-                <h2>Kişisel bilgiler</h2>
+                <h2>@L["Kişisel bilgiler"]</h2>
             </div>
 
             <div class="cc-field">
-                <label asp-for="FirstName">Ad</label>
+                <label asp-for="FirstName">@L["Ad"]</label>
                 <input asp-for="FirstName" class="input" maxlength="50" required autocomplete="off" />
             </div>
 
             <div class="cc-field">
-                <label asp-for="LastName">Soyad</label>
+                <label asp-for="LastName">@L["Soyad"]</label>
                 <input asp-for="LastName" class="input" maxlength="50" required autocomplete="off" />
             </div>
 
             <div class="cc-field">
                 <label asp-for="ProfileImageUrl">Profil görseli (URL)</label>
-                <input asp-for="ProfileImageUrl" class="input" placeholder="https://..." autocomplete="off" />
+                <input asp-for="ProfileImageUrl" class="input" placeholder="@L["https://..."]" autocomplete="off" />
             </div>
             <div class="cc-field">
-                <label asp-for="Country">Ülke</label>
-                <input asp-for="Country" class="input" placeholder="Örn. Türkiye" autocomplete="off" />
+                <label asp-for="Country">@L["Ülke"]</label>
+                <input asp-for="Country" class="input" placeholder="@L["Örn. Türkiye"]" autocomplete="off" />
             </div>
         </div>
 
         <!-- İletişim -->
         <div class="cc-section">
             <div class="cc-section-head">
-                <h2>İletişim</h2>
+                <h2>@L["İletişim"]</h2>
             </div>
 
             <div class="cc-field">
-                <label asp-for="Email">E-posta</label>
+                <label asp-for="Email">@L["E-posta"]</label>
                 <input asp-for="Email" type="email" class="input" required autocomplete="off" />
             </div>
 
             <div class="cc-field">
-                <label asp-for="PhoneNumber">Telefon</label>
-                <input asp-for="PhoneNumber" type="tel" class="input" placeholder="05xx xxx xx xx" autocomplete="off" />
+                <label asp-for="PhoneNumber">@L["Telefon"]</label>
+                <input asp-for="PhoneNumber" type="tel" class="input" placeholder="@L["05xx xxx xx xx"]" autocomplete="off" />
             </div>
         </div>
 
         <!-- Durum -->
         <div class="cc-section">
             <div class="cc-section-head">
-                <h2>Hesap durumu</h2>
+                <h2>@L["Hesap durumu"]</h2>
             </div>
             <label class="cc-switch" for="IsActive">
                 <span>
-                    <b>Aktif</b>
-                    <small>Pasif müşteriler listede kalır ancak yeni rezervasyonlarda seçilmez.</small>
+                    <b>@L["Aktif"]</b>
+                    <small>@L["Pasif müşteriler listede kalır ancak yeni rezervasyonlarda seçilmez."]</small>
                 </span>
                 <span class="cc-toggle">
                     <input type="checkbox" id="IsActive" name="IsActive" value="true" checked="@Model.IsActive" />
@@ -98,11 +99,17 @@
             <input type="hidden" name="IsActive" value="false" />
         </div>
 
+        <div style="padding:0 22px 18px">
+            <label class="check" style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer">
+                <input asp-for="IsActive" type="checkbox" style="width:18px;height:18px;accent-color:#C68A2D" />
+                <span><b>@L["Aktif müşteri"]</b> <small class="muted">@L["Pasif müşteriler için yeni rezervasyon oluşturulamaz."]</small></span>
+            </label>
+        </div>
         <div class="cc-actions">
-            <a class="btn btn-ghost" asp-action="AppUserList">Vazgeç</a>
+            <a class="btn btn-ghost" asp-action="AppUserList">@L["Vazgeç"]</a>
             <button type="submit" class="btn btn-accent">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                Değişiklikleri Kaydet
+                @L["Değişiklikleri Kaydet"]
             </button>
         </div>
     </form>
@@ -110,9 +117,9 @@
     <!-- ▼▼▼ Yan bilgi kartı ▼▼▼ -->
     <aside class="cc-side">
         <section class="card cc-tips">
-            <h2>Kayıt bilgisi</h2>
+            <h2>@L["Kayıt bilgisi"]</h2>
             <ul>
-                <li>Kayıt tarihi: <b>@Model.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</b></li>
+                <li>@L["Kayıt tarihi:"] <b>@Model.CreatedDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</b></li>
                 <li>Kayıt tarihi değiştirilemez; form gizli alanla aynen geri gönderir.</li>
             </ul>
         </section>

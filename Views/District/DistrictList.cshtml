@@ -1,7 +1,7 @@
-﻿@using MYAcademy_AirBnB.Dtos.DistrictDtos
+@using MYAcademy_AirBnB.Dtos.DistrictDtos
 @model List<ResultDistrictDto>
 @{
-    ViewData["Title"] = "Bölge Listesi";
+    ViewData["Title"] = L["Bölge Listesi"];
     Layout = "~/Views/AdminLayout/Index.cshtml";
 
     // Model null gelirse sayfa patlamasın
@@ -275,13 +275,13 @@
 <!-- ▼▼▼ Sayfa başlığı ▼▼▼ -->
 <section class="page-head">
     <div>
-        <h1>Bölgeler</h1>
+        <h1>@L["Bölgeler"]</h1>
         <p>Konaklamaların bağlı olduğu bölgeleri (semtleri) görüntüleyin ve yönetin.</p>
     </div>
     <div class="page-actions">
         <a class="btn btn-accent" asp-action="CreateDistrict">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
-            Yeni Bölge
+            @L["Yeni Bölge"]
         </a>
     </div>
 </section>
@@ -289,8 +289,8 @@
 <!-- ▼▼▼ Bölge tablosu ▼▼▼ -->
 <section class="card" aria-labelledby="districtTableTitle">
     <div class="card-head" style="padding-bottom:16px;border-bottom:1px solid var(--line)">
-        <h2 id="districtTableTitle">Tüm Bölgeler <span class="count-chip">@districts.Count</span></h2>
-        <span class="meta">Kayıt sırasına göre</span>
+        <h2 id="districtTableTitle">@L["Tüm Bölgeler"] <span class="count-chip">@districts.Count</span></h2>
+        <span class="meta">@L["Kayıt sırasına göre"]</span>
     </div>
 
     @if (districts.Any())
@@ -298,9 +298,9 @@
         <div class="dt-tools">
             <label class="dt-search">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
-                <input type="search" id="districtSearch" placeholder="Bölge ara…" aria-label="Bölge ara" autocomplete="off" />
+                <input type="search" id="districtSearch" placeholder="@L["Bölge ara…"]" aria-label="@L["Bölge ara"]" autocomplete="off" />
             </label>
-            <span class="dt-stats"><b>@activeCount</b> aktif · <b>@showcaseCount</b> vitrinde</span>
+            <span class="dt-stats"><b>@activeCount</b> @L["aktif ·"] <b>@showcaseCount</b> @L["vitrinde"]</span>
         </div>
     }
 
@@ -309,18 +309,22 @@
             <thead>
                 <tr>
                     <th scope="col">#</th>
-                    <th scope="col">Bölge</th>
-                    <th scope="col">Açıklama</th>
-                    <th scope="col">Durum</th>
-                    <th scope="col" class="t-right">İşlemler</th>
+                    <th scope="col">@L["Bölge"]</th>
+                    <th scope="col">@L["Açıklama"]</th>
+                    <th scope="col" class="num">@L["Konaklama"]</th>
+                    <th scope="col" class="num">@L["Ort. gecelik"]</th>
+                    <th scope="col" class="num">@L["Rezervasyon"]</th>
+                    <th scope="col" class="num">@L["Toplam gelir"]</th>
+                    <th scope="col">@L["Durum"]</th>
+                    <th scope="col" class="t-right">@L["İşlemler"]</th>
                 </tr>
             </thead>
             <tbody>
                 @if (!districts.Any())
                 {
                     <tr>
-                        <td class="dt-empty" colspan="5">
-                            Henüz bölge eklenmemiş. <a asp-action="CreateDistrict">İlk bölgeyi ekleyin</a>.
+                        <td class="dt-empty" colspan="9">
+                            @L["Henüz bölge eklenmemiş."] <a asp-action="CreateDistrict">@L["İlk bölgeyi ekleyin"]</a>.
                         </td>
                     </tr>
                 }
@@ -347,7 +351,7 @@
                                         {
                                             <span class="dt-meta">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5z" /></svg>
-                                                Vitrinde
+                                                @L["Vitrinde"]
                                             </span>
                                         }
                                     </div>
@@ -356,39 +360,43 @@
                             <td class="c-desc" data-label="Açıklama">
                                 <div class="dt-desc" title="@item.Description">@(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)</div>
                             </td>
+                            <td class="num" data-label="Konaklama"><b>@item.HouseCount</b></td>
+                            <td class="num nowrap" data-label="Ort. gecelik">@(item.HouseCount > 0 ? item.AveragePrice.ToTry() : "—")</td>
+                            <td class="num" data-label="Rezervasyon">@item.ReservationCount</td>
+                            <td class="num nowrap" data-label="Toplam gelir"><b>@item.Revenue.ToTry()</b></td>
                             <td class="c-status" data-label="Durum">
                                 @if (item.IsActive)
                                 {
-                                    <span class="badge b-ok">Aktif</span>
+                                    <span class="badge b-ok">@L["Aktif"]</span>
                                 }
                                 else
                                 {
-                                    <span class="badge b-done">Pasif</span>
+                                    <span class="badge b-done">@L["Pasif"]</span>
                                 }
                             </td>
                             <td class="c-act">
                                 <div class="dt-actions">
                                     <a class="dt-btn" asp-action="UpdateDistrict" asp-route-id="@item.DistrictId">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5-10.5a2.8 2.8 0 00-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
-                                        Düzenle
+                                        @L["Düzenle"]
                                     </a>
                                     <a class="dt-btn is-danger" asp-action="DeleteDistrict" asp-route-id="@item.DistrictId" data-confirm="@item.DistrictName">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" /></svg>
-                                        Sil
+                                        @L["Sil"]
                                     </a>
                                 </div>
                             </td>
                         </tr>
                     }
                     <tr id="noMatchRow" hidden>
-                        <td class="dt-empty" colspan="5">Aramanızla eşleşen bölge bulunamadı.</td>
+                        <td class="dt-empty" colspan="9">@L["Aramanızla eşleşen bölge bulunamadı."]</td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
 
-    <div class="dt-foot">Toplam <b>@districts.Count</b> bölge</div>
+    <div class="dt-foot">@L["Toplam"] <b>@districts.Count</b> @L["bölge"]</div>
 </section>
 
 <script>

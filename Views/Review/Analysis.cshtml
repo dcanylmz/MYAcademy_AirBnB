@@ -1,0 +1,113 @@
+@using MYAcademy_AirBnB.Dtos.ReviewDtos
+@{
+    ViewData["Title"] = L["AI Yorum Analizi"];
+    Layout = "~/Views/AdminLayout/Index.cshtml";
+    var houses = ViewBag.Houses as List<SelectListItem> ?? new();
+    var aiConfigured = ViewBag.AiConfigured is bool b && b;
+    var st = ViewBag.Statistics as ReviewStatisticsDto ?? new ReviewStatisticsDto();
+}
+
+<section class="page-head">
+    <div>
+        <h1>@L["AI Yorum Analizi"]</h1>
+        <p>@L["Yorumlardan duygu analizi, tekrar eden şikâyetler ve iyileştirme önerileri çıkarır."]</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn-ghost" asp-action="ReviewList">← @L["Değerlendirmeler"]</a>
+    </div>
+</section>
+
+<section class="card ai-panel">
+    <div class="card-head">
+        <h2>✦ @L["Analiz"] <span class="ai-badge">@L["Gemini"]</span></h2>
+    </div>
+    <form id="analysisForm" class="filters" style="border-bottom:0">
+        <div class="f-field" style="flex:1 1 320px">
+            <label for="houseId">@L["Kapsam"]</label>
+            <select id="houseId" name="houseId" class="select">
+                <option value="">@L["Tüm konaklamalar"] (@st.TotalCount @L["yorum"])</option>
+                @foreach (var h in houses)
+                {
+                    <option value="@h.Value" selected="@h.Selected">@h.Text</option>
+                }
+            </select>
+        </div>
+        <div class="f-field">
+            <span class="f-lbl">&nbsp;</span>
+            <button type="submit" class="btn btn-ai" id="analyzeBtn" @(aiConfigured ? "" : "disabled")>@L["Analiz et"]</button>
+        </div>
+    </form>
+    @if (!aiConfigured)
+    {
+        <div class="ai-empty">@L["AI özelliği yapılandırılmamış. Gemini API anahtarını user-secrets ile ekleyin."]</div>
+    }
+    else
+    {
+        <div class="ai-empty" id="analysisHint">@L["AI'a yalnızca puan ve yorum metni gönderilir; müşteri adı veya iletişim bilgisi gönderilmez. Reddedilen yorumlar analize dahil edilmez."]</div>
+    }
+
+    <div id="analysisResult" hidden>
+        <div class="card-pad">
+            <div class="flex justify-between items-center">
+                <b id="sentLabel"></b>
+                <small class="muted" id="sentCount"></small>
+            </div>
+            <div class="sent-bar"><span class="sent-pos" id="barPos"></span><span class="sent-neu" id="barNeu"></span><span class="sent-neg" id="barNeg"></span></div>
+            <div class="flex gap-8 muted" style="font-size:12.5px">
+                <span>● @L["Olumlu"] <b id="pPos"></b></span><span>● @L["Nötr"] <b id="pNeu"></b></span><span>● @L["Olumsuz"] <b id="pNeg"></b></span>
+            </div>
+            <p id="summary" style="margin-top:14px;line-height:1.6"></p>
+        </div>
+        <div class="ai-cols">
+            <div><h3 class="text-success">@L["Güçlü yönler"]</h3><ul id="strengths"></ul></div>
+            <div><h3 class="text-danger">@L["Şikâyetler"]</h3><ul id="complaints"></ul></div>
+            <div><h3>@L["İyileştirme önerileri"]</h3><ul id="suggestions"></ul></div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("analysisForm");
+            const btn = document.getElementById("analyzeBtn");
+            const T = @Json.Serialize(new
+            {
+                positive = L["Genel duygu: Olumlu"].Value,
+                neutral = L["Genel duygu: Nötr"].Value,
+                negative = L["Genel duygu: Olumsuz"].Value,
+                reviews = L["yorum analiz edildi"].Value
+            });
+            const fill = (id, items) => {
+                const ul = document.getElementById(id); ul.innerHTML = "";
+                (items || []).forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+            };
+            form.addEventListener("submit", async e => {
+                e.preventDefault();
+                stayoraBusy(btn, true);
+                try {
+                    const body = new URLSearchParams({ houseId: document.getElementById("houseId").value });
+                    const res = await fetch("@Url.Action("Analyze")", {
+                        method: "POST",
+                        headers: { "RequestVerificationToken": document.querySelector('input[name="__RequestVerificationToken"]').value },
+                        body
+                    });
+                    const r = await res.json();
+                    if (!r.success) { stayoraToast(r.error || STAYORA_I18N.aiError, "error"); return; }
+                    const d = r.data;
+                    document.getElementById("sentLabel").textContent = T[d.overallSentiment] || d.overallSentiment;
+                    document.getElementById("sentCount").textContent = r.count + " " + T.reviews;
+                    [["barPos", "pPos", d.positivePercent], ["barNeu", "pNeu", d.neutralPercent], ["barNeg", "pNeg", d.negativePercent]].forEach(([b, p, v]) => {
+                        document.getElementById(b).style.width = (v || 0) + "%";
+                        document.getElementById(p).textContent = "%" + (v || 0);
+                    });
+                    document.getElementById("summary").textContent = d.summary;
+                    fill("strengths", d.strengths); fill("complaints", d.complaints); fill("suggestions", d.suggestions);
+                    document.getElementById("analysisResult").hidden = false;
+                    const hint = document.getElementById("analysisHint"); if (hint) hint.hidden = true;
+                } catch (err) { stayoraToast(STAYORA_I18N.aiError, "error"); }
+                finally { stayoraBusy(btn, false); }
+            });
+        })();
+    </script>
+}
